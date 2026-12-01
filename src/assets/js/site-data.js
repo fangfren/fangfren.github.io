@@ -24,7 +24,8 @@ window.RENFF_PROJECTS = [
     coverAlt: 'BigDog Woof Woof 项目封面',
     repository: 'https://github.com/fangfren/BigDog-Bark-Bark-Bark',
     readme: 'https://github.com/fangfren/BigDog-Bark-Bark-Bark#readme',
-    tags: ['C', 'Windows', 'Codex', 'Stop Hook']
+    tags: ['C', 'Windows', 'Codex'],
+    articleSlug: 'bigdog-woof-woof'
   },
   {
     slug: 'zotero-ai-organization',
@@ -43,6 +44,6 @@ window.RENFF_PROJECTS = [
     coverAlt: 'Zotero AI Organization 项目封面',
     repository: 'https://github.com/fangfren/Zotero-ai-organization',
     readme: 'https://github.com/fangfren/Zotero-ai-organization#readme',
-    tags: ['JavaScript', 'Zotero', 'Codex CLI', 'AI']
+    tags: ['JavaScript', 'Zotero', 'Codex CLI']
   }
 ];

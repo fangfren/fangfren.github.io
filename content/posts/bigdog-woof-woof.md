@@ -7,7 +7,6 @@ tags:
   - C
   - Windows
   - Codex
-  - 效率工具
 readingTime: 6 分钟
 summary: 一个极轻量的 Windows Codex 完成提示音开关，原生 C 实现，无托盘、无常驻进程，只保留一个桌面快捷方式。
 cover: ./assets/images/projects/project-bigdog.svg
@@ -48,4 +47,4 @@ BigDog Woof Woof 是一个极轻量的 Windows Codex 完成提示音开关。它
 
 卸载时可以运行 `--uninstall`，程序只会移除自己的 Hook，并保留其他 Hook 和 Computer Use 配置。
 
-项目源码和使用说明见 [GitHub 仓库](https://github.com/fangfren/BigDog-Bark-Bark-Bark)。
+可在 [Projects 里查看项目概览](../projects.html#bigdog-woof-woof)。项目源码和使用说明见 [GitHub 仓库](https://github.com/fangfren/BigDog-Bark-Bark-Bark)。

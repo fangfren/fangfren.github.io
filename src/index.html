@@ -30,6 +30,7 @@
   <link rel="preload" as="image" href="./assets/images/home/home-scenery.webp" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="./assets/css/style.css">
   <link rel="stylesheet" href="./assets/css/redesign.css">
+  <link rel="stylesheet" href="./assets/css/features.css">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -193,7 +194,7 @@
               <li><a class="page-nav-link" href="./projects.html">Projects</a></li>
               <li><a class="page-nav-link" href="#other" data-nav-link data-nav-target="other">Other</a></li>
             </ul>
-            <button class="site-search-button" type="button" data-site-search-trigger>
+            <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
               <ion-icon name="search-outline"></ion-icon>
               <span>搜索</span>
               <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
@@ -217,7 +218,7 @@
               </button>
             </h3>
 
-            <button class="blog-search-trigger" type="button" data-site-search-trigger data-search-scope="posts">
+            <button class="blog-search-trigger" type="button" data-site-search-trigger data-search-scope="posts" aria-label="搜索文章">
               <ion-icon name="search-outline"></ion-icon>
               <span>文章搜索</span>
               <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
@@ -234,7 +235,7 @@
 
         <section class="blog-posts" aria-label="博客文章列表">
           <div class="blog-section-header">
-            <h3 class="h3 blog-section-title">内容卡片</h3>
+            <h3 class="h3 blog-section-title">文章</h3>
           </div>
 
           <ul class="blog-posts-list" data-blog-list></ul>
@@ -258,7 +259,7 @@
               <li><a class="page-nav-link" href="./projects.html">Projects</a></li>
               <li><a class="page-nav-link active" href="#other" data-nav-link data-nav-target="other">Other</a></li>
             </ul>
-            <button class="site-search-button" type="button" data-site-search-trigger>
+            <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
               <ion-icon name="search-outline"></ion-icon>
               <span>搜索</span>
               <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
@@ -269,7 +270,7 @@
         <header class="page-heading">
           <p class="page-eyebrow">Contact / Directory</p>
           <h2 class="h2 article-title">Other</h2>
-          <p class="page-description">公开入口、联系方式与站内目录集中在这里。这个站点不收集访客信息。</p>
+          <p class="page-description">这里有联系方式、文章订阅和访客留言。</p>
         </header>
 
         <section class="other-card-grid" aria-label="公开入口">
@@ -385,6 +386,10 @@
           </article>
         </section>
 
+        <section class="guestbook" data-feedback-thread="guestbook" aria-labelledby="guestbook-title">
+          <h3 id="guestbook-title">访客留言</h3>
+        </section>
+
         <section class="site-directory" aria-labelledby="site-directory-title">
           <div class="site-directory-heading">
             <p class="page-eyebrow">Directory</p>
@@ -399,7 +404,12 @@
             </a>
             <a href="./projects.html">
               <span>Projects</span>
-              <small>Python、C 与公开作品</small>
+              <small>C、JavaScript 与公开作品</small>
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </a>
+            <a href="./signal-lab.html">
+              <span>信号变换小实验</span>
+              <small>调整参数，看看信号和频谱怎么变</small>
               <ion-icon name="arrow-forward-outline"></ion-icon>
             </a>
             <a href="#home" data-nav-link data-nav-target="home">
@@ -459,6 +469,8 @@
     </div>
   </div>
 
+  <script src="./assets/js/comment-config.js"></script>
+  <script src="./assets/js/comments.js"></script>
   <script src="./assets/js/site-data.js"></script>
   <script src="./assets/js/blog-posts.js"></script>
   <script src="./assets/js/icons.js"></script>

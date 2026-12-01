@@ -43,7 +43,7 @@
           <li><a class="page-nav-link active" href="./projects.html">Projects</a></li>
           <li><a class="page-nav-link" href="./index.html#other">Other</a></li>
         </ul>
-        <button class="site-search-button" type="button" data-site-search-trigger>
+        <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
           <ion-icon name="search-outline"></ion-icon>
           <span>搜索</span>
           <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
@@ -58,31 +58,18 @@
     </header>
 
     <section class="project-stats" aria-label="项目概览">
-      <div>
-        <strong data-project-stat="count">02</strong>
-        <span>Public projects</span>
-      </div>
-      <div>
-        <strong data-project-stat="languages">02</strong>
-        <span>Languages</span>
-      </div>
-      <div>
-        <strong>2026</strong>
-        <span>Still building</span>
-      </div>
+      <span><strong data-project-stat="count">2</strong> 个公开项目</span>
+      <span><strong data-project-stat="languages">2</strong> 种编程语言</span>
     </section>
 
     <section class="projects" aria-label="公开项目列表">
       <div class="projects-toolbar">
-        <div>
-          <p class="projects-breadcrumb">Home <span>/</span> Projects</p>
-          <p class="projects-result-note">按技术方向筛选</p>
-        </div>
+        <h2 class="h3 blog-section-title">公开项目</h2>
 
         <ul class="filter-list" data-project-filters aria-label="项目分类">
-          <li class="filter-item"><button class="active" type="button" data-project-filter="all">All</button></li>
-          <li class="filter-item"><button type="button" data-project-filter="c">C</button></li>
-          <li class="filter-item"><button type="button" data-project-filter="javascript">JavaScript</button></li>
+          <li class="filter-item"><button class="active" type="button" data-project-filter="all" aria-pressed="true">All</button></li>
+          <li class="filter-item"><button type="button" data-project-filter="c" aria-pressed="false">C</button></li>
+          <li class="filter-item"><button type="button" data-project-filter="javascript" aria-pressed="false">JavaScript</button></li>
         </ul>
       </div>
 
