@@ -47,4 +47,4 @@ BigDog Woof Woof 是一个极轻量的 Windows Codex 完成提示音开关。它
 
 卸载时可以运行 `--uninstall`，程序只会移除自己的 Hook，并保留其他 Hook 和 Computer Use 配置。
 
-可在 [Projects 里查看项目概览](../projects.html#bigdog-woof-woof)。项目源码和使用说明见 [GitHub 仓库](https://github.com/fangfren/BigDog-Bark-Bark-Bark)。
+可在 [Projects 里查看项目概览](../projects.html#bigdog-woof-woof)。项目源码和使用说明见 [GitHub 仓库](https://github.com/fangfren/BigDog-woof-woof)。

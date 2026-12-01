@@ -22,8 +22,8 @@ window.RENFF_PROJECTS = [
     highlights: ['无托盘与常驻进程', '桌面快捷方式开关', 'Ctrl+Alt+B 快速切换'],
     cover: './assets/images/projects/project-bigdog.svg',
     coverAlt: 'BigDog Woof Woof 项目封面',
-    repository: 'https://github.com/fangfren/BigDog-Bark-Bark-Bark',
-    readme: 'https://github.com/fangfren/BigDog-Bark-Bark-Bark#readme',
+    repository: 'https://github.com/fangfren/BigDog-woof-woof',
+    readme: 'https://github.com/fangfren/BigDog-woof-woof#readme',
     tags: ['C', 'Windows', 'Codex'],
     articleSlug: 'bigdog-woof-woof'
   },

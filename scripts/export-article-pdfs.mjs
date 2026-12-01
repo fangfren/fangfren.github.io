@@ -1,6 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+
+const fontDirectory = path.dirname(fileURLToPath(import.meta.resolve('@fontsource-variable/noto-sans-sc')));
+const fontRoute = '/__renff_pdf_fonts/';
 
 export async function exportArticlePdfs(posts, directory, siteUrl) {
   const htmlPosts = posts.filter(post => post.type !== 'pdf');
@@ -29,17 +33,28 @@ export async function exportArticlePdfs(posts, directory, siteUrl) {
         return;
       }
 
-      const file = path.resolve(directory, '.' + decodeURIComponent(url.pathname));
-      if (!file.startsWith(directory + path.sep)) {
+      const isFont = url.pathname.startsWith(fontRoute);
+      const root = isFont ? fontDirectory : directory;
+      const resource = isFont ? url.pathname.slice(fontRoute.length) : '.' + url.pathname;
+      const file = path.resolve(root, decodeURIComponent(resource));
+      if (!file.startsWith(root + path.sep)) {
         await route.abort();
         return;
       }
 
       const stat = await fs.stat(file).catch(() => null);
-      if (stat?.isFile()) {
-        await route.fulfill({ path: file });
-      } else {
+      if (!stat?.isFile()) {
         await route.fulfill({ status: 404, body: '' });
+      } else if (route.request().isNavigationRequest()) {
+        const html = await fs.readFile(file, 'utf8');
+        const fontStyle = '<link rel="stylesheet" href="' + fontRoute + 'index.css">'
+          + '<style>body.article-view { font-family: "Noto Sans SC Variable", sans-serif; }</style>';
+        await route.fulfill({
+          contentType: 'text/html; charset=utf-8',
+          body: html.replace('</head>', fontStyle + '</head>')
+        });
+      } else {
+        await route.fulfill({ path: file });
       }
     });
 
