@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="用可调的矩形脉冲和离散序列练习傅里叶、拉普拉斯、希尔伯特和 Z 变换。">
+  <title>信号变换小实验 | Renff Space</title>
+  <link rel="icon" href="./assets/images/profile/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/redesign.css">
+  <link rel="stylesheet" href="./assets/css/features.css">
+</head>
+<body class="site-body lab-view" data-site-root="./">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <main class="lab-page" id="main-content">
+    <nav class="page-navbar" aria-label="主导航">
+      <a class="page-brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">RF</span>
+        <span>Renff Space</span>
+      </a>
+      <div class="page-nav-actions">
+        <ul class="page-nav-list">
+          <li><a class="page-nav-link" href="./index.html#home">Home</a></li>
+          <li><a class="page-nav-link active" href="./index.html#blog">Blog</a></li>
+          <li><a class="page-nav-link" href="./projects.html">Projects</a></li>
+          <li><a class="page-nav-link" href="./index.html#other">Other</a></li>
+        </ul>
+        <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
+          <ion-icon name="search-outline"></ion-icon>
+          <span>搜索</span>
+        </button>
+      </div>
+    </nav>
+    <header class="page-heading">
+      <h1 class="article-title">信号变换小实验</h1>
+      <p class="page-description">选一种变换，拖动参数，看看输入信号和变换结果怎么变。</p>
+    </header>
+    <noscript>这个小实验需要启用 JavaScript。</noscript>
+    <section class="lab-panel" aria-label="信号变换实验" data-signal-lab hidden>
+      <form class="lab-controls">
+        <fieldset class="lab-domain">
+          <legend>信号类型</legend>
+          <label><input type="radio" name="domain" value="continuous" checked> 连续信号</label>
+          <label><input type="radio" name="domain" value="discrete"> 离散序列</label>
+        </fieldset>
+        <label class="lab-select">变换 <select name="transform" aria-label="变换"></select></label>
+        <div class="lab-sliders" data-lab-sliders></div>
+      </form>
+      <div class="lab-charts">
+        <figure>
+          <figcaption data-lab-input-caption></figcaption>
+          <canvas role="img" data-lab-input></canvas>
+        </figure>
+        <figure>
+          <figcaption data-lab-output-caption></figcaption>
+          <canvas role="img" data-lab-output></canvas>
+        </figure>
+      </div>
+      <p class="lab-result" data-lab-result role="status"></p>
+      <p class="lab-note" data-lab-note></p>
+    </section>
+    <a class="site-action lab-article-link" href="./posts/common-signal-transforms.html">阅读《常用信号变换》</a>
+  </main>
+  <footer class="site-footer"><p>© 2026 Renff Space</p></footer>
+  <script src="./assets/js/site-data.js"></script>
+  <script src="./assets/js/blog-posts.js"></script>
+  <script src="./assets/js/icons.js"></script>
+  <script src="./assets/js/search.js"></script>
+  <script src="./assets/js/signal-lab.js"></script>
+</body>
+</html>

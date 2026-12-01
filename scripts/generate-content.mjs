@@ -14,6 +14,7 @@ import remarkMath from 'remark-math';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
+import { exportArticlePdfs } from './export-article-pdfs.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcDirectory = path.join(projectRoot, 'src');
@@ -407,9 +408,6 @@ function renderPdfContent(post, pdfUrl, text) {
     '<div class="pdf-embed">',
     '<iframe src="' + escapeHtml(pdfUrl) + '" title="' + escapeHtml(post.title) + '" loading="lazy"></iframe>',
     '</div>',
-    '<p class="pdf-actions">',
-    '<a class="pdf-download" href="' + escapeHtml(pdfUrl) + '" download>下载 PDF 原文</a>',
-    '</p>',
     details
   ].join('');
 }
@@ -657,6 +655,11 @@ function renderPost(template, post, posts) {
     '{{CONTENT}}': rewriteMarkdownAssetUrls(post.content || '<p>这篇文章还没有正文。</p>'),
     '{{TAGS}}': renderTags(post),
     '{{CONTENTS}}': renderContents(post),
+    '{{SLUG}}': escapeHtml(post.slug),
+    '{{PDF_PATH}}': '../files/' + encodeURIComponent(post.slug) + '.pdf',
+    '{{EXPERIMENT}}': post.slug === 'common-signal-transforms'
+      ? '<a class="site-action" href="../signal-lab.html">打开信号变换小实验</a>'
+      : '',
     '{{RELATED}}': renderRelated(post, posts),
     '{{STRUCTURED_DATA}}': JSON.stringify(structuredData).replaceAll('<', '\\u003c'),
     '{{COVER}}': escapeHtml(post.cover ? toPostRelativeUrl(post.cover) : ''),
@@ -873,6 +876,7 @@ async function copyStaticFiles() {
   await fs.copyFile(path.join(srcDirectory, 'index.html'), path.join(distDirectory, 'index.html'));
   await fs.copyFile(path.join(srcDirectory, 'projects.html'), path.join(distDirectory, 'projects.html'));
   await fs.copyFile(path.join(srcDirectory, 'search.html'), path.join(distDirectory, 'search.html'));
+  await fs.copyFile(path.join(srcDirectory, 'signal-lab.html'), path.join(distDirectory, 'signal-lab.html'));
 
   const katexSourceDirectory = path.join(srcDirectory, 'assets', 'vendor');
 
@@ -1105,6 +1109,7 @@ async function main() {
     );
 
     await fingerprintAssets();
+    await exportArticlePdfs(posts, distDirectory, siteUrl);
     await checkLocalReferences();
 
     console.log('Generated ' + posts.length + ' post pages into dist/.');

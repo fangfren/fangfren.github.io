@@ -36,4 +36,37 @@
       // The new settings still apply to the current article.
     }
   });
+
+  const share = document.querySelector('[data-share-article]');
+  const shareStatus = document.querySelector('[data-share-status]');
+  const shareUrl = document.querySelector('[data-share-url]');
+  const canonical = document.querySelector('link[rel="canonical"]').href;
+  share.hidden = false;
+
+  share.addEventListener('click', async function () {
+    const data = { title: document.querySelector('.blog-article-title').textContent, url: canonical };
+    shareStatus.textContent = '';
+    shareUrl.hidden = true;
+
+    if (navigator.share) {
+      try {
+        await navigator.share(data);
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(canonical);
+      shareStatus.textContent = '本文链接已复制。';
+    } catch {
+      shareStatus.textContent = '可手动复制本文链接。';
+      shareUrl.value = canonical;
+      shareUrl.hidden = false;
+      shareUrl.select();
+    }
+  });
 }());
