@@ -139,6 +139,20 @@
     );
 
     actions.append(repoAction, readmeAction);
+
+    const posts = window.RENFF_BLOG_POSTS || [];
+    const article = posts.find(function (post) {
+      return post.slug === project.articleSlug;
+    });
+
+    if (article) {
+      const articleLink = document.createElement('a');
+      articleLink.className = 'project-action';
+      articleLink.href = article.url;
+      articleLink.textContent = '开发复盘';
+      actions.appendChild(articleLink);
+    }
+
     content.append(topLine, title, meta, description, highlights, tags, actions);
     card.append(media, content);
     item.appendChild(card);
@@ -171,7 +185,9 @@
       }
 
       filterRoot.querySelectorAll('[data-project-filter]').forEach(function (item) {
-        item.classList.toggle('active', item === button);
+        const isSelected = item === button;
+        item.classList.toggle('active', isSelected);
+        item.setAttribute('aria-pressed', String(isSelected));
       });
 
       filterProjects(button.dataset.projectFilter, scope);
@@ -193,14 +209,14 @@
       const stat = element.dataset.projectStat;
 
       if (stat === 'count') {
-        element.textContent = String(projects.length).padStart(2, '0');
+        element.textContent = String(projects.length);
       }
 
       if (stat === 'languages') {
         const languages = new Set(projects.map(function (project) {
           return project.categoryLabel;
         }));
-        element.textContent = String(languages.size).padStart(2, '0');
+        element.textContent = String(languages.size);
       }
     });
   }

@@ -188,6 +188,7 @@ const blogTagList = document.querySelector('[data-blog-tag-list]');
 const blogSearchForm = document.querySelector('[data-blog-search-form]');
 const blogSearchInput = document.querySelector('[data-blog-search-input]');
 const blogSearchStatus = document.querySelector('[data-blog-search-status]');
+const blogReturnKey = 'renff-blog-return';
 let selectedBlogTag = '';
 const blogDateFormatter = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
@@ -356,7 +357,9 @@ function renderBlogTags() {
     button.className = 'blog-tag-filter';
     button.dataset.blogTag = index === 0 ? '' : tag;
     button.textContent = tag;
-    button.classList.toggle('active', selectedBlogTag === button.dataset.blogTag);
+    const isSelected = selectedBlogTag === button.dataset.blogTag;
+    button.classList.toggle('active', isSelected);
+    button.setAttribute('aria-pressed', String(isSelected));
     return button;
   });
 
@@ -376,7 +379,7 @@ function renderBlogPosts() {
   blogList.replaceChildren(...cards);
 
   if (blogTimelineList) {
-    const timelineItems = blogPosts.slice().reverse().map(createBlogTimelineItem);
+    const timelineItems = blogPosts.map(createBlogTimelineItem);
     blogTimelineList.replaceChildren(...timelineItems);
   }
 
@@ -514,7 +517,8 @@ function scrollToBlogCard(slug) {
   }
 
   card.focus({ preventScroll: true });
-  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'center' });
 
   card.classList.remove('blog-post-highlight');
   window.requestAnimationFrame(function () {
@@ -580,8 +584,49 @@ if (blogTagList) {
     }
 
     selectedBlogTag = button.dataset.blogTag;
-    renderBlogTags();
+    blogTagList.querySelectorAll('[data-blog-tag]').forEach(function (tag) {
+      const isSelected = tag === button;
+      tag.classList.toggle('active', isSelected);
+      tag.setAttribute('aria-pressed', String(isSelected));
+    });
     filterBlogPosts(blogSearchInput ? blogSearchInput.value : '');
+  });
+}
+
+function takeBlogReturnState() {
+  try {
+    const saved = sessionStorage.getItem(blogReturnKey);
+    sessionStorage.removeItem(blogReturnKey);
+    return JSON.parse(saved);
+  } catch {
+    return null;
+  }
+}
+
+if (blogList) {
+  blogList.addEventListener('click', function (event) {
+    const card = event.target.closest('[data-blog-slug]');
+
+    if (!card || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(blogReturnKey, JSON.stringify({
+        tag: selectedBlogTag,
+        collapsed: blogTimeline?.classList.contains('is-collapsed') || false,
+        scrollY: window.scrollY
+      }));
+    } catch {
+      // Article links still work when browser storage is unavailable.
+    }
+  });
+
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && document.body.dataset.page === 'blog') {
+      takeBlogReturnState();
+    }
   });
 }
 
@@ -675,7 +720,7 @@ function showPage(target, updateHash) {
     history.replaceState(null, '', '#' + target);
   }
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
   return true;
 }
 
@@ -709,10 +754,25 @@ window.addEventListener('hashchange', function () {
   showRoute(getRouteFromHash());
 });
 
+const initialRoute = getRouteFromHash();
+const blogReturnState = initialRoute.page === 'blog' ? takeBlogReturnState() : null;
+
+if (blogReturnState && blogPosts.some(function (post) {
+  return post.tags?.includes(blogReturnState.tag);
+})) {
+  selectedBlogTag = blogReturnState.tag;
+}
+
 renderBlogPosts();
 updateFeedStatus();
-setTimelineCollapsed(false);
-showRoute(getRouteFromHash());
+setTimelineCollapsed(blogReturnState?.collapsed === true);
+showRoute(initialRoute);
+
+if (Number.isFinite(blogReturnState?.scrollY)) {
+  requestAnimationFrame(function () {
+    window.scrollTo({ top: blogReturnState.scrollY, behavior: 'instant' });
+  });
+}
 
 const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 const shouldLoadRemoteWallpaper = !(connection && (connection.saveData || /2g/.test(connection.effectiveType || '')));

@@ -41,6 +41,7 @@ const markdownProcessor = unified()
   .use(remarkGfm)
   .use(remarkMath)
   .use(remarkRehype)
+  .use(addArticleHeadings)
   .use(rehypeKatex, { throwOnError: true, strict: 'warn' })
   .use(rehypeStringify);
 
@@ -249,8 +250,50 @@ async function readManifest() {
   return raw.articles;
 }
 
-async function renderMarkdown(markdown) {
+function getHeadingText(node) {
+  return node.type === 'text' ? node.value : (node.children || []).map(getHeadingText).join('');
+}
+
+function addArticleHeadings() {
+  return function (tree, file) {
+    const headings = [];
+    const usedIds = new Set();
+
+    for (const node of tree.children) {
+      if (node.type !== 'element' || !['h2', 'h3'].includes(node.tagName)) {
+        continue;
+      }
+
+      const title = getHeadingText(node).trim();
+
+      if (!title) {
+        continue;
+      }
+
+      const slug = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+      const base = 'section-' + (slug || headings.length + 1);
+      let id = base;
+      let suffix = 2;
+
+      while (usedIds.has(id)) {
+        id = base + '-' + suffix++;
+      }
+
+      usedIds.add(id);
+      node.properties.id = id;
+      headings.push({ id, title, level: node.tagName });
+    }
+
+    const sections = headings.filter(function (heading) {
+      return heading.level === 'h2';
+    });
+    file.data.articleHeadings = sections.length > 1 ? sections : headings;
+  };
+}
+
+async function renderMarkdown(markdown, post) {
   const result = await markdownProcessor.process(markdown);
+  post.headings = result.data.articleHeadings;
   return String(result);
 }
 
@@ -287,11 +330,17 @@ function normalizeDocxMarkdown(markdown) {
     });
 }
 
-function absolutizeHtmlUrls(value) {
+function absolutizeHtmlUrls(value, base) {
   return String(value || '').replace(
-    /\b(src|href)=(["'])((?:\.\.\/|\.\/)?assets\/[^"']+)\2/g,
-    function (match, attribute, quote, relativeUrl) {
-      return attribute + '=' + quote + toAbsoluteUrl(relativeUrl.replace(/^(?:\.\.\/)+/, '')) + quote;
+    /\b(src|href)=(["'])([^"']+)\2/g,
+    function (match, attribute, quote, reference) {
+      const target = decodeEntities(reference);
+
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target) || !URL.canParse(target, base)) {
+        return match;
+      }
+
+      return attribute + '=' + quote + escapeHtml(new URL(target, base).href) + quote;
     }
   );
 }
@@ -485,13 +534,13 @@ async function renderArticleContent(post, workRoot) {
 
   if (post.type === 'markdown') {
     post.title = post.title || firstHeading(post.markdown) || post.slug;
-    contentHtml = rewriteMarkdownAssetUrls(await renderMarkdown(post.markdown));
+    contentHtml = rewriteMarkdownAssetUrls(await renderMarkdown(post.markdown, post));
   } else if (post.type === 'docx') {
     const workDirectory = path.join(workRoot, 'docx-' + post.slug);
     await fs.mkdir(workDirectory, { recursive: true });
     const markdown = normalizeDocxMarkdown(await convertDocx(post.file, post.slug, workDirectory));
     post.title = post.title || firstHeading(markdown) || post.slug;
-    contentHtml = rewriteDocxMediaUrls(await renderMarkdown(markdown), post.slug);
+    contentHtml = rewriteDocxMediaUrls(await renderMarkdown(markdown, post), post.slug);
   } else {
     post.title = post.title || post.slug;
     const pdfName = post.slug + '.pdf';
@@ -510,9 +559,26 @@ async function renderArticleContent(post, workRoot) {
 }
 
 function renderTags(post) {
-  return [post.category].concat(post.tags || []).filter(Boolean).map(function (tag) {
+  const tags = (post.tags || []).filter(function (tag) {
+    return tag && tag !== post.category;
+  });
+
+  return tags.length ? '<ul class="article-tags" aria-label="文章标签">' + tags.map(function (tag) {
     return '<li>' + escapeHtml(tag) + '</li>';
+  }).join('') + '</ul>' : '';
+}
+
+function renderContents(post) {
+  if (!post.headings || post.headings.length < 2) {
+    return '';
+  }
+
+  const links = post.headings.map(function (heading) {
+    return '<li><a href="#' + encodeURIComponent(heading.id) + '">' + escapeHtml(heading.title) + '</a></li>';
   }).join('');
+
+  return '<details class="article-contents"><summary>文章目录</summary>'
+    + '<nav aria-label="文章目录"><ul>' + links + '</ul></nav></details>';
 }
 
 function getRelatedPosts(post, posts) {
@@ -590,6 +656,7 @@ function renderPost(template, post, posts) {
     '{{CATEGORY}}': escapeHtml(post.category || 'Blog'),
     '{{CONTENT}}': rewriteMarkdownAssetUrls(post.content || '<p>这篇文章还没有正文。</p>'),
     '{{TAGS}}': renderTags(post),
+    '{{CONTENTS}}': renderContents(post),
     '{{RELATED}}': renderRelated(post, posts),
     '{{STRUCTURED_DATA}}': JSON.stringify(structuredData).replaceAll('<', '\\u003c'),
     '{{COVER}}': escapeHtml(post.cover ? toPostRelativeUrl(post.cover) : ''),
@@ -670,7 +737,10 @@ function renderFeedContent(post) {
     ].join('');
   }
 
-  return cover + absolutizeHtmlUrls(post.content || '<p>这篇文章还没有正文。</p>');
+  return cover + absolutizeHtmlUrls(
+    rewriteMarkdownAssetUrls(post.content || '<p>这篇文章还没有正文。</p>'),
+    getPostUrl(post)
+  );
 }
 
 function renderFeed(posts) {

@@ -6,8 +6,9 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="{{SUMMARY}}">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#11100e">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#11100e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f6f8" media="(prefers-color-scheme: light)">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:title" content="{{TITLE}} | Renff Space">
@@ -55,12 +56,36 @@
           <li><a class="page-nav-link" href="../projects.html">Projects</a></li>
           <li><a class="page-nav-link" href="../index.html#other">Other</a></li>
         </ul>
-        <a class="article-back-button" href="../index.html#blog">
-          <ion-icon name="arrow-back-outline"></ion-icon>
-          <span>返回博客</span>
-        </a>
+        <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
+          <ion-icon name="search-outline"></ion-icon>
+          <span>搜索</span>
+          <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
+        </button>
       </div>
     </nav>
+
+    <div class="article-toolbar">
+      <a class="article-back-button" href="../index.html#blog">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        <span>返回博客</span>
+      </a>
+      <div class="article-preferences" aria-label="阅读设置" data-reading-preferences hidden>
+        <label>宽度
+          <select data-reading-width>
+            <option value="auto">自适应</option>
+            <option value="narrow">窄栏</option>
+            <option value="wide">宽栏</option>
+          </select>
+        </label>
+        <label>字号
+          <select data-reading-size>
+            <option value="normal">默认</option>
+            <option value="large">大</option>
+            <option value="extra-large">特大</option>
+          </select>
+        </label>
+      </div>
+    </div>
 
     <article class="blog-article-card">
       <figure class="blog-article-cover"{{COVER_HIDDEN}}>
@@ -78,7 +103,8 @@
 
         <h1 class="blog-article-title">{{TITLE}}</h1>
         <p class="blog-article-summary">{{SUMMARY}}</p>
-        <ul class="article-tags" aria-label="文章标签">{{TAGS}}</ul>
+        {{TAGS}}
+        {{CONTENTS}}
         <div class="blog-article">{{CONTENT}}</div>
       </div>
     </article>
@@ -101,8 +127,11 @@
     </nav>
   </footer>
 
+  <script src="../assets/js/reading.js"></script>
   <script src="../assets/js/site-data.js"></script>
+  <script src="../assets/js/blog-posts.js"></script>
   <script src="../assets/js/icons.js"></script>
+  <script src="../assets/js/search.js"></script>
 </body>
 
 </html>
