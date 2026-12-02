@@ -39,7 +39,7 @@ importers:
         specifier: ^1.9.1
         version: 1.9.1
     devDependencies:
-      '@fontsource-variable/noto-sans-sc':
+      '@fontsource/noto-sans-sc':
         specifier: 5.3.1
         version: 5.3.1
       playwright-core:
@@ -48,8 +48,8 @@ importers:
 
 packages:
 
-  '@fontsource-variable/noto-sans-sc@5.3.1':
-    resolution: {integrity: sha512-UB96JJ17HyD5ehEU7Em0hDdh7fvTMB4B4Hzmq5c4QaNwwSLqTrdM2S+coySeBqCkXwh0DxqXT0b0wMrmzorFpQ==}
+  '@fontsource/noto-sans-sc@5.3.1':
+    resolution: {integrity: sha512-YxZ/VWAWo9FWzH08Q6fGTzIW6vYNP2TMhUFCnfhlimbhdXnWrxJLrzX3KWt2FKnV0s8XiM5vjpGHQiyFRlTj0w==}
 
   '@types/debug@4.1.13':
     resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
@@ -436,7 +436,7 @@ packages:
 
 snapshots:
 
-  '@fontsource-variable/noto-sans-sc@5.3.1': {}
+  '@fontsource/noto-sans-sc@5.3.1': {}
 
   '@types/debug@4.1.13':
     dependencies:

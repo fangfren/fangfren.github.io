@@ -1,0 +1,31 @@
+<details class="signal-lab" id="signal-lab">
+  <summary>信号变换小实验</summary>
+  <noscript>这个小实验需要启用 JavaScript。</noscript>
+  <div class="lab-panel" aria-label="信号变换实验" data-signal-lab hidden>
+    <form class="lab-controls">
+      <fieldset class="lab-domain">
+        <legend>信号类型</legend>
+        <label><input type="radio" name="domain" value="continuous" checked> 连续信号</label>
+        <label><input type="radio" name="domain" value="discrete"> 离散序列</label>
+      </fieldset>
+      <label class="lab-select">变换 <select name="transform" aria-label="变换"></select></label>
+      <div class="lab-sliders" data-lab-sliders></div>
+    </form>
+    <div class="lab-observation">
+      <p class="lab-result" data-lab-result role="status"></p>
+      <button type="button" class="site-action" data-lab-raise-rate hidden></button>
+    </div>
+    <div class="lab-charts">
+      <figure>
+        <figcaption data-lab-input-caption></figcaption>
+        <canvas role="img" data-lab-input></canvas>
+        <ul class="lab-legend" data-lab-legend></ul>
+      </figure>
+      <figure>
+        <figcaption data-lab-output-caption></figcaption>
+        <canvas role="img" data-lab-output></canvas>
+      </figure>
+    </div>
+    <p class="lab-note" data-lab-note></p>
+  </div>
+</details>

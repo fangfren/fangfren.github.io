@@ -25,7 +25,6 @@
   <main class="search-page" id="main-content" data-search-page>
     <nav class="page-navbar" aria-label="搜索页面导航">
       <a class="page-brand" href="./index.html">
-        <span class="brand-mark" aria-hidden="true">RF</span>
         <span>Renff Space</span>
       </a>
 
@@ -36,41 +35,29 @@
           <li><a class="page-nav-link" href="./projects.html">Projects</a></li>
           <li><a class="page-nav-link" href="./index.html#other">Other</a></li>
         </ul>
-        <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
-          <ion-icon name="search-outline"></ion-icon>
-          <span>搜索</span>
-          <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
-        </button>
       </div>
     </nav>
 
     <header class="page-heading search-heading">
-      <p class="page-eyebrow">Search / Index</p>
       <h1 class="article-title">全站搜索</h1>
-      <p class="page-description">同时检索文章正文、标签、摘要和公开项目，结果会保留内容类型与出处。</p>
     </header>
 
-    <form class="search-page-form" data-search-page-form role="search">
-      <label for="search-page-input">搜索关键词</label>
+    <form class="search-query" method="get" action="./search.html" role="search" aria-label="站内搜索">
       <div class="search-page-control">
-        <input id="search-page-input" type="search" autocomplete="off" data-search-page-input
-          placeholder="例如：Git、Python、学习记录">
-        <button type="submit">
-          <ion-icon name="search-outline"></ion-icon>
-          <span>搜索</span>
-        </button>
+        <input name="q" type="search" data-search-page-input placeholder="搜索文章或项目"
+          aria-label="搜索文章或项目" maxlength="120" required>
+        <button type="submit">搜索</button>
       </div>
     </form>
 
     <section class="search-page-results" aria-live="polite">
-      <p class="site-search-empty" data-search-page-empty></p>
+      <p class="site-search-status" data-search-page-status></p>
       <ul class="site-search-results" data-search-page-results></ul>
     </section>
   </main>
 
   <script src="./assets/js/site-data.js"></script>
   <script src="./assets/js/blog-posts.js"></script>
-  <script src="./assets/js/icons.js"></script>
   <script src="./assets/js/search.js"></script>
 </body>
 

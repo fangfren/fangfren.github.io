@@ -23,6 +23,7 @@ const postsSourceDirectory = path.join(contentDirectory, 'posts');
 const sourcesDirectory = path.join(contentDirectory, 'sources');
 const manifestPath = path.join(contentDirectory, 'articles.json');
 const templatePath = path.join(srcDirectory, 'templates', 'post.html');
+const signalLabSlug = 'common-signal-transforms';
 const distDirectory = path.join(projectRoot, 'dist');
 
 const siteUrl = 'https://fangfren.github.io/';
@@ -43,6 +44,7 @@ const markdownProcessor = unified()
   .use(remarkMath)
   .use(remarkRehype)
   .use(addArticleHeadings)
+  .use(wrapArticleTables)
   .use(rehypeKatex, { throwOnError: true, strict: 'warn' })
   .use(rehypeStringify);
 
@@ -290,6 +292,25 @@ function addArticleHeadings() {
     });
     file.data.articleHeadings = sections.length > 1 ? sections : headings;
   };
+}
+
+function wrapArticleTables() {
+  function wrapTables(node) {
+    if (!node.children) return;
+
+    node.children = node.children.map(function (child) {
+      wrapTables(child);
+      if (child.type !== 'element' || child.tagName !== 'table') return child;
+
+      return {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['article-table'] },
+        children: [child]
+      };
+    });
+  }
+  return wrapTables;
 }
 
 async function renderMarkdown(markdown, post) {
@@ -609,7 +630,8 @@ function renderRelated(post, posts) {
   }).join('');
 }
 
-function renderPost(template, post, posts) {
+function renderPost(template, post, posts, signalLab) {
+  const hasSignalLab = post.slug === signalLabSlug && signalLab;
   const postUrl = getPostUrl(post);
   const image = post.cover ? toAbsoluteUrl(post.cover) : siteUrl + 'assets/images/home/home-scenery.webp';
   const structuredData = {
@@ -657,9 +679,9 @@ function renderPost(template, post, posts) {
     '{{CONTENTS}}': renderContents(post),
     '{{SLUG}}': escapeHtml(post.slug),
     '{{PDF_PATH}}': '../files/' + encodeURIComponent(post.slug) + '.pdf',
-    '{{EXPERIMENT}}': post.slug === 'common-signal-transforms'
-      ? '<a class="site-action" href="../signal-lab.html">打开信号变换小实验</a>'
-      : '',
+    '{{EXPERIMENT_LINK}}': hasSignalLab ? '<a class="site-action" href="#signal-lab">打开信号变换小实验</a>' : '',
+    '{{EXPERIMENT}}': hasSignalLab ? signalLab : '',
+    '{{EXPERIMENT_SCRIPT}}': hasSignalLab ? '<script src="../assets/js/signal-lab.js"></script>' : '',
     '{{RELATED}}': renderRelated(post, posts),
     '{{STRUCTURED_DATA}}': JSON.stringify(structuredData).replaceAll('<', '\\u003c'),
     '{{COVER}}': escapeHtml(post.cover ? toPostRelativeUrl(post.cover) : ''),
@@ -876,7 +898,6 @@ async function copyStaticFiles() {
   await fs.copyFile(path.join(srcDirectory, 'index.html'), path.join(distDirectory, 'index.html'));
   await fs.copyFile(path.join(srcDirectory, 'projects.html'), path.join(distDirectory, 'projects.html'));
   await fs.copyFile(path.join(srcDirectory, 'search.html'), path.join(distDirectory, 'search.html'));
-  await fs.copyFile(path.join(srcDirectory, 'signal-lab.html'), path.join(distDirectory, 'signal-lab.html'));
 
   const katexSourceDirectory = path.join(srcDirectory, 'assets', 'vendor');
 
@@ -1086,10 +1107,16 @@ async function main() {
     await copyStaticFiles();
     await copyKatexAssets();
 
+    let signalLab = '';
+    if (posts.some(post => post.slug === signalLabSlug)) {
+      signalLab = await fs.readFile(path.join(srcDirectory, 'templates', 'signal-lab.html'), 'utf8');
+      await fs.copyFile(path.join(srcDirectory, 'signal-lab.html'), path.join(distDirectory, 'signal-lab.html'));
+    }
+
     for (const post of posts) {
       await fs.writeFile(
         path.join(postsDirectory, post.slug + '.html'),
-        renderPost(template, post, posts),
+        renderPost(template, post, posts, signalLab),
         'utf8'
       );
     }

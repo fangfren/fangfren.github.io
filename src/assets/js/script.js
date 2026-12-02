@@ -81,7 +81,7 @@ async function updateBingWallpaper() {
     if (homeWallpaperCredit) {
       const creditUrl = getSafeBingCreditUrl(wallpaper.copyright_link) || 'https://www.bing.com/';
       homeWallpaperCredit.href = creditUrl;
-      homeWallpaperCredit.textContent = wallpaper.copyright || 'Bing daily wallpaper';
+      homeWallpaperCredit.textContent = wallpaper.copyright || '必应每日壁纸';
     }
   } catch (error) {
     homeBackdrop.classList.remove('has-bing-wallpaper');
@@ -185,9 +185,6 @@ const blogTimelineList = document.querySelector('[data-blog-timeline-list]');
 const blogTimelinePanel = document.querySelector('[data-blog-timeline-panel]');
 const blogTimelineToggle = document.querySelector('[data-blog-timeline-toggle]');
 const blogTagList = document.querySelector('[data-blog-tag-list]');
-const blogSearchForm = document.querySelector('[data-blog-search-form]');
-const blogSearchInput = document.querySelector('[data-blog-search-input]');
-const blogSearchStatus = document.querySelector('[data-blog-search-status]');
 const blogReturnKey = 'renff-blog-return';
 let selectedBlogTag = '';
 const blogDateFormatter = new Intl.DateTimeFormat('zh-CN', {
@@ -221,12 +218,6 @@ function createBlogCard(post) {
   link.className = 'blog-post-link';
   link.href = post.url || './posts/' + encodeURIComponent(post.slug) + '.html';
   link.dataset.blogSlug = post.slug;
-  link.dataset.blogSearch = [
-    post.title,
-    post.summary,
-    post.category,
-    (post.tags || []).join(' ')
-  ].join(' ').toLocaleLowerCase('zh-CN');
   link.dataset.blogTags = (post.tags || []).join('|');
   link.setAttribute('aria-label', '阅读文章：' + post.title);
 
@@ -303,12 +294,6 @@ function createBlogTimelineItem(post) {
   button.className = 'blog-timeline-button';
   button.type = 'button';
   button.dataset.blogScrollTarget = post.slug;
-  button.dataset.blogSearch = [
-    post.title,
-    post.summary,
-    post.category,
-    (post.tags || []).join(' ')
-  ].join(' ').toLocaleLowerCase('zh-CN');
   button.dataset.blogTags = (post.tags || []).join('|');
   button.setAttribute('aria-label', '跳转到文章：' + post.title);
 
@@ -392,103 +377,26 @@ function renderBlogPosts() {
   }
 
   renderBlogTags();
-  filterBlogPosts(blogSearchInput ? blogSearchInput.value : '');
+  filterBlogPosts();
 }
 
-function filterBlogPosts(query) {
-  const keyword = query.trim().toLocaleLowerCase('zh-CN');
+function filterBlogPosts() {
   let matches = 0;
 
-  if (blogList) {
-    Array.from(blogList.querySelectorAll('[data-blog-slug]')).forEach(function (card) {
-      const matchesKeyword = !keyword || card.dataset.blogSearch.indexOf(keyword) !== -1;
-      const cardTags = (card.dataset.blogTags || '').split('|');
-      const matchesTag = !selectedBlogTag || cardTags.indexOf(selectedBlogTag) !== -1;
-      const isMatch = matchesKeyword && matchesTag;
-      card.closest('.blog-post-item').hidden = !isMatch;
+  blogList?.querySelectorAll('[data-blog-slug]').forEach(function (card) {
+    const show = !selectedBlogTag || card.dataset.blogTags.split('|').includes(selectedBlogTag);
+    card.closest('.blog-post-item').hidden = !show;
+    if (show) matches += 1;
+  });
 
-      if (isMatch) {
-        matches += 1;
-      }
-    });
-  }
-
-  if (blogTimelineList) {
-    Array.from(blogTimelineList.querySelectorAll('[data-blog-scroll-target]')).forEach(function (button) {
-      const matchesKeyword = !keyword || button.dataset.blogSearch.indexOf(keyword) !== -1;
-      const itemTags = (button.dataset.blogTags || '').split('|');
-      const matchesTag = !selectedBlogTag || itemTags.indexOf(selectedBlogTag) !== -1;
-      const isMatch = matchesKeyword && matchesTag;
-      button.closest('.blog-timeline-item').hidden = !isMatch;
-    });
-  }
+  blogTimelineList?.querySelectorAll('[data-blog-scroll-target]').forEach(function (button) {
+    const show = !selectedBlogTag || button.dataset.blogTags.split('|').includes(selectedBlogTag);
+    button.closest('.blog-timeline-item').hidden = !show;
+  });
 
   if (blogEmpty) {
     blogEmpty.hidden = matches > 0;
-    blogEmpty.textContent = blogPosts.length === 0
-      ? '还没有发布文章。'
-      : '没有找到匹配的文章。';
-  }
-
-  if (blogSearchStatus) {
-    const filters = [];
-
-    if (keyword) {
-      filters.push('关键词“' + query.trim() + '”');
-    }
-
-    if (selectedBlogTag) {
-      filters.push('标签“' + selectedBlogTag + '”');
-    }
-
-    blogSearchStatus.textContent = filters.length
-      ? filters.join(' + ') + '：找到 ' + matches + ' 篇文章'
-      : '';
-  }
-}
-
-function updateFeedStatus() {
-  const statusElement = document.querySelector('[data-feed-status]');
-
-  if (!statusElement) {
-    return;
-  }
-
-  if (!blogPosts.length) {
-    statusElement.textContent = '订阅源已就绪，等待第一篇文章。';
-    return;
-  }
-
-  const latestPost = blogPosts.reduce(function (latest, post) {
-    const postDate = post.updated || post.date;
-    const latestDate = latest.updated || latest.date;
-    return new Date(postDate) > new Date(latestDate) ? post : latest;
-  });
-
-  statusElement.textContent = '已收录 ' + blogPosts.length + ' 篇文章 · 最近更新 '
-    + formatBlogDate(latestPost.updated || latestPost.date);
-}
-
-function setBlogSearchOpen(isOpen) {
-  if (!blogSearchForm || !blogSearchInput) {
-    return;
-  }
-
-  blogSearchForm.classList.toggle('is-open', isOpen);
-
-  const submitButton = blogSearchForm.querySelector('.blog-search-submit');
-
-  blogSearchInput.disabled = !isOpen;
-
-  if (submitButton) {
-    submitButton.setAttribute('aria-label', isOpen ? '确认搜索' : '打开搜索');
-  }
-
-  if (isOpen) {
-    blogSearchInput.focus();
-  } else if (blogSearchInput.value) {
-    blogSearchInput.value = '';
-    filterBlogPosts('');
+    blogEmpty.textContent = blogPosts.length ? '这个标签下暂时没有文章。' : '还没有发布文章。';
   }
 }
 
@@ -530,33 +438,6 @@ function scrollToBlogCard(slug) {
   }, 1800);
 }
 
-if (blogSearchForm) {
-  blogSearchForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-
-    if (!blogSearchForm.classList.contains('is-open')) {
-      setBlogSearchOpen(true);
-      return;
-    }
-
-    filterBlogPosts(blogSearchInput.value);
-  });
-}
-
-if (blogSearchInput) {
-  blogSearchInput.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
-      setBlogSearchOpen(false);
-
-      const submitButton = blogSearchForm.querySelector('.blog-search-submit');
-
-      if (submitButton) {
-        submitButton.focus();
-      }
-    }
-  });
-}
-
 if (blogTimelineToggle) {
   blogTimelineToggle.addEventListener('click', function () {
     setTimelineCollapsed(blogTimelineToggle.getAttribute('aria-expanded') === 'true');
@@ -589,7 +470,7 @@ if (blogTagList) {
       tag.classList.toggle('active', isSelected);
       tag.setAttribute('aria-pressed', String(isSelected));
     });
-    filterBlogPosts(blogSearchInput ? blogSearchInput.value : '');
+    filterBlogPosts();
   });
 }
 
@@ -717,7 +598,10 @@ function showPage(target, updateHash) {
   }
 
   if (updateHash) {
-    history.replaceState(null, '', '#' + target);
+    const hash = '#' + target;
+    if (location.hash !== hash && (target !== 'home' || location.hash)) {
+      history.pushState(null, '', hash);
+    }
   }
 
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -725,26 +609,32 @@ function showPage(target, updateHash) {
 }
 
 function getRouteFromHash() {
-  const hash = decodeURIComponent(window.location.hash.slice(1));
-  const parts = hash.split('/');
-  const page = parts[0] || 'home';
+  const [page = 'home', anchor] = location.hash.slice(1).split('/').filter(Boolean);
 
   if (page === 'portfolio') {
     window.location.replace('./projects.html');
     return { page: 'home' };
   }
 
-  return { page: page === 'about' ? 'home' : page };
+  return { page: page === 'about' ? 'home' : page, anchor };
 }
 
 function showRoute(route) {
   if (!showPage(route.page, false)) {
     showPage('home', false);
+    return;
+  }
+
+  const anchor = route.anchor && document.getElementById(route.anchor);
+  if (anchor?.closest('article[data-page]')?.dataset.page === route.page) {
+    anchor.focus({ preventScroll: true });
+    anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 }
 
 navigationLinks.forEach(function (link) {
   link.addEventListener('click', function (event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     showPage(this.dataset.navTarget, true);
   });
@@ -753,6 +643,116 @@ navigationLinks.forEach(function (link) {
 window.addEventListener('hashchange', function () {
   showRoute(getRouteFromHash());
 });
+
+const homePage = document.querySelector('.home-page');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let homeDrag = null;
+let wheelDistance = 0;
+let lastWheelTime = 0;
+
+function homeCanSlide() {
+  return homePage.classList.contains('active') && homePage.getBoundingClientRect().bottom <= innerHeight + 3;
+}
+
+function startHomeDrag(event, point) {
+  if (!homeCanSlide() || event.target.closest('a, button, input, [contenteditable]')) return;
+  homeDrag = { x: point.clientX, y: point.clientY, id: point.pointerId ?? point.identifier, distance: 0 };
+}
+
+function moveHomeDrag(event, point) {
+  if (!homeDrag || homeDrag.id !== (point.pointerId ?? point.identifier)) return;
+
+  const vertical = homeDrag.y - point.clientY;
+  const horizontal = Math.abs(homeDrag.x - point.clientX);
+  if (horizontal > 18 && horizontal > vertical) {
+    finishHomeDrag(false);
+    return;
+  }
+  homeDrag.distance = Math.max(0, vertical);
+
+  if (vertical > 8 && vertical > horizontal) {
+    if (event.cancelable) event.preventDefault();
+    homePage.classList.add('is-dragging');
+    if (!reduceMotion.matches) homePage.style.setProperty('--home-slide', -Math.min(vertical, innerHeight * 0.62) + 'px');
+  } else if (vertical <= 8) {
+    homePage.classList.remove('is-dragging');
+    homePage.style.removeProperty('--home-slide');
+  }
+}
+
+function enterBlog() {
+  if (!homePage.classList.contains('active')) return;
+
+  if (!reduceMotion.matches) {
+    homePage.classList.add('is-leaving');
+    window.setTimeout(function () {
+      homePage.classList.remove('is-leaving');
+      homePage.style.removeProperty('--home-slide');
+    }, 360);
+  }
+
+  showPage('blog', true);
+  document.getElementById('blog-title')?.focus({ preventScroll: true });
+}
+
+function finishHomeDrag(activate) {
+  const distance = homeDrag?.distance || 0;
+  homeDrag = null;
+  homePage.classList.remove('is-dragging');
+
+  if (activate && distance >= 70 && homePage.classList.contains('active')) {
+    enterBlog();
+  } else {
+    homePage.style.removeProperty('--home-slide');
+  }
+}
+
+homePage.addEventListener('pointerdown', function (event) {
+  if (event.pointerType !== 'mouse' || event.button !== 0) return;
+  startHomeDrag(event, event);
+});
+window.addEventListener('pointermove', function (event) {
+  if (event.pointerType === 'mouse') moveHomeDrag(event, event);
+});
+window.addEventListener('pointerup', function (event) {
+  if (event.pointerType === 'mouse' && homeDrag) finishHomeDrag(true);
+});
+window.addEventListener('pointercancel', function (event) {
+  if (event.pointerType === 'mouse' && homeDrag) finishHomeDrag(false);
+});
+
+homePage.addEventListener('touchstart', function (event) {
+  if (event.touches.length !== 1) {
+    finishHomeDrag(false);
+    return;
+  }
+  startHomeDrag(event, event.touches[0]);
+}, { passive: true });
+homePage.addEventListener('touchmove', function (event) {
+  if (event.touches.length === 1) moveHomeDrag(event, event.touches[0]);
+}, { passive: false });
+homePage.addEventListener('touchend', function () {
+  if (homeDrag) finishHomeDrag(true);
+});
+homePage.addEventListener('touchcancel', function () {
+  if (homeDrag) finishHomeDrag(false);
+});
+homePage.addEventListener('dragstart', function (event) {
+  if (homeDrag) event.preventDefault();
+});
+homePage.addEventListener('wheel', function (event) {
+  if (!homeCanSlide() || event.ctrlKey || event.deltaY <= Math.abs(event.deltaX)) return;
+
+  const time = performance.now();
+  if (time - lastWheelTime > 200) wheelDistance = 0;
+  lastWheelTime = time;
+  wheelDistance += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+
+  if (wheelDistance >= 90) {
+    wheelDistance = 0;
+    enterBlog();
+  }
+}, { passive: true });
 
 const initialRoute = getRouteFromHash();
 const blogReturnState = initialRoute.page === 'blog' ? takeBlogReturnState() : null;
@@ -764,7 +764,6 @@ if (blogReturnState && blogPosts.some(function (post) {
 }
 
 renderBlogPosts();
-updateFeedStatus();
 setTimelineCollapsed(blogReturnState?.collapsed === true);
 showRoute(initialRoute);
 

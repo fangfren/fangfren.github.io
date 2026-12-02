@@ -2867,24 +2867,6 @@ textarea.form-input::-webkit-resizer { display: none; }
    * RESET
    */
 
-  body::-webkit-scrollbar { width: 20px; }
-
-  body::-webkit-scrollbar-track { background: var(--smoky-black); }
-
-  body::-webkit-scrollbar-thumb {
-    border: 5px solid var(--smoky-black);
-    background: var(--scrollbar-thumb);
-    border-radius: 20px;
-    box-shadow: inset 1px 1px 0 var(--scrollbar-thumb),
-                inset -1px -1px 0 var(--scrollbar-thumb);
-  }
-
-  body::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
-
-  body::-webkit-scrollbar-button { height: 60px; }
-
-
-
   /**
    * REUSED STYLE
    */

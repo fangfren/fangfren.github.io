@@ -64,7 +64,7 @@
     const thread = section.dataset.feedbackThread;
     const form = element('form', 'feedback-form');
     form.innerHTML = [
-      '<label>留言<textarea name="body" rows="4" maxlength="1800" required></textarea></label>',
+      '<textarea name="body" aria-label="写下留言" placeholder="写下你想说的话…" rows="4" maxlength="1800" required></textarea>',
       '<p class="feedback-reply" hidden><span></span><button type="button">取消回复</button></p>',
       '<button class="site-action" type="submit">发布</button>'
     ].join('');

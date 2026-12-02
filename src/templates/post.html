@@ -46,7 +46,6 @@
   <main class="blog-article-page" id="main-content">
     <nav class="page-navbar article-page-nav" aria-label="文章导航">
       <a class="page-brand" href="../index.html">
-        <span class="brand-mark" aria-hidden="true">RF</span>
         <span>Renff Space</span>
       </a>
 
@@ -57,11 +56,6 @@
           <li><a class="page-nav-link" href="../projects.html">Projects</a></li>
           <li><a class="page-nav-link" href="../index.html#other">Other</a></li>
         </ul>
-        <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
-          <ion-icon name="search-outline"></ion-icon>
-          <span>搜索</span>
-          <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
-        </button>
       </div>
     </nav>
 
@@ -91,7 +85,7 @@
     <div class="article-actions">
       <a href="{{PDF_PATH}}" class="site-action" download>下载 PDF</a>
       <button type="button" class="site-action" data-share-article hidden>分享本文</button>
-      {{EXPERIMENT}}
+      {{EXPERIMENT_LINK}}
       <p class="article-share-status" data-share-status role="status"></p>
       <input class="article-share-url" data-share-url aria-label="本文链接" readonly hidden>
     </div>
@@ -114,6 +108,7 @@
         <p class="blog-article-summary">{{SUMMARY}}</p>
         {{TAGS}}
         {{CONTENTS}}
+        {{EXPERIMENT}}
         <div class="blog-article">{{CONTENT}}</div>
       </div>
     </article>
@@ -124,7 +119,6 @@
 
     <section class="article-related" aria-labelledby="related-title">
       <div class="article-related-heading">
-        <p class="page-eyebrow">Keep reading</p>
         <h2 id="related-title">相关文章</h2>
       </div>
       <div class="article-related-list">{{RELATED}}</div>
@@ -143,10 +137,8 @@
   <script src="../assets/js/reading.js"></script>
   <script src="../assets/js/comment-config.js"></script>
   <script src="../assets/js/comments.js"></script>
-  <script src="../assets/js/site-data.js"></script>
-  <script src="../assets/js/blog-posts.js"></script>
   <script src="../assets/js/icons.js"></script>
-  <script src="../assets/js/search.js"></script>
+  {{EXPERIMENT_SCRIPT}}
 </body>
 
 </html>

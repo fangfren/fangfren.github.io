@@ -5,23 +5,23 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Renff Space 的个人主页、学习博客与公开项目，记录代码、实践和持续创造。">
+  <meta name="description" content="我的个人主页，收录信号处理、FMCW 测距笔记和公开项目。">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#11100e" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f2f6f8" media="(prefers-color-scheme: light)">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="Renff Space | 代码、学习与持续创造">
-  <meta property="og:description" content="公开记录代码、学习和项目实践，保持一件件小作品持续向前。">
+  <meta property="og:title" content="Renff Space | 个人主页">
+  <meta property="og:description" content="我写的技术笔记和做过的公开项目。">
   <meta property="og:image" content="https://fangfren.github.io/assets/images/home/home-scenery.webp">
   <meta property="og:image:width" content="1920">
   <meta property="og:image:height" content="1280">
   <meta property="og:url" content="https://fangfren.github.io/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Renff Space | 代码、学习与持续创造">
-  <meta name="twitter:description" content="公开记录代码、学习和项目实践。">
+  <meta name="twitter:title" content="Renff Space | 个人主页">
+  <meta name="twitter:description" content="我写的技术笔记和做过的公开项目。">
   <meta name="twitter:image" content="https://fangfren.github.io/assets/images/home/home-scenery.webp">
-  <title>Renff Space | 代码、学习与持续创造</title>
+  <title>Renff Space | 个人主页</title>
 
   <link rel="icon" href="./assets/images/profile/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/images/profile/profile_photo.png">
@@ -82,25 +82,6 @@
       </div>
 
       <div class="home-layout">
-        <header class="home-topbar">
-          <a class="home-brand" href="#home" data-nav-link data-nav-target="home" aria-label="返回首页">
-            <span class="brand-mark" aria-hidden="true">RF</span>
-            <span>Renff Space</span>
-          </a>
-
-          <div class="home-tools">
-            <p class="home-status">
-              <span class="status-dot" aria-hidden="true"></span>
-              Learning in public
-            </p>
-            <button class="home-search-button" type="button" data-site-search-trigger aria-label="搜索文章和项目">
-              <ion-icon name="search-outline"></ion-icon>
-              <span>搜索</span>
-              <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
-            </button>
-          </div>
-        </header>
-
         <div class="home-center">
           <button class="hero-avatar-flip" type="button" aria-label="悬停、聚焦或点击可查看当前状态"
             aria-pressed="false">
@@ -118,7 +99,6 @@
             </div>
           </button>
 
-          <p class="hero-kicker">Code Create Life</p>
           <h1 class="hero-name">Renff Space</h1>
           <blockquote class="hero-quote">
             <p data-home-quote>千里之行，始于足下。</p>
@@ -152,7 +132,7 @@
               </a>
             </li>
             <li>
-              <a class="hero-social-link" href="mailto:renf502@163.com" aria-label="发送邮件">
+              <a class="hero-social-link" href="#other/email" aria-label="查看我的邮箱">
                 <ion-icon name="mail-outline"></ion-icon>
               </a>
             </li>
@@ -169,13 +149,19 @@
           </ul>
         </div>
 
-        <footer class="home-footer">
-          <p>Harbin, China <span>·</span> DFB &amp; code</p>
-          <a class="home-credit" data-home-wallpaper-credit
-            href="https://commons.wikimedia.org/wiki/File:Karst_peaks_mist_and_colorful_clouds_at_sunrise_seen_from_Mount_Nam_Xay_in_Vang_Vieng_Laos.jpg"
-            target="_blank" rel="noopener noreferrer">Photo: Basile Morin / CC BY-SA 4.0</a>
-          <p>© 2026 Renff Space</p>
-        </footer>
+        <div class="home-footer">
+          <a class="home-continue" href="#blog" data-nav-link data-nav-target="blog">
+            <ion-icon name="caret-up-outline" aria-hidden="true"></ion-icon>
+            <span>上滑进入 Blog</span>
+          </a>
+          <footer class="home-credits">
+            <p>哈尔滨</p>
+            <a class="home-credit" data-home-wallpaper-credit
+              href="https://commons.wikimedia.org/wiki/File:Karst_peaks_mist_and_colorful_clouds_at_sunrise_seen_from_Mount_Nam_Xay_in_Vang_Vieng_Laos.jpg"
+              target="_blank" rel="noopener noreferrer">照片：Basile Morin · CC BY-SA 4.0</a>
+            <p>© 2026 Renff Space</p>
+          </footer>
+        </div>
       </div>
     </article>
 
@@ -183,7 +169,6 @@
       <div class="page-shell">
         <nav class="page-navbar" aria-label="博客页面导航">
           <a class="page-brand" href="#home" data-nav-link data-nav-target="home">
-            <span class="brand-mark" aria-hidden="true">RF</span>
             <span>Renff Space</span>
           </a>
 
@@ -194,18 +179,20 @@
               <li><a class="page-nav-link" href="./projects.html">Projects</a></li>
               <li><a class="page-nav-link" href="#other" data-nav-link data-nav-target="other">Other</a></li>
             </ul>
-            <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
-              <ion-icon name="search-outline"></ion-icon>
-              <span>搜索</span>
-              <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
-            </button>
           </div>
         </nav>
 
-        <header class="page-heading">
-          <p class="page-eyebrow">Writing / Notes</p>
-          <h2 class="h2 article-title">Blog</h2>
-          <p class="page-description">记录编程学习中的片段、问题复盘和阶段总结，让做过的内容可以被重新找到。</p>
+        <header class="page-heading blog-heading">
+          <div>
+            <h2 class="h2 article-title" id="blog-title" tabindex="-1">Blog</h2>
+            <p class="page-description">我在这里写信号处理和 FMCW 测距的笔记，也记录做工具时遇到的问题和解决办法。</p>
+          </div>
+          <form class="search-query" action="./search.html" method="get" role="search" aria-label="站内搜索">
+            <div class="search-page-control">
+              <input name="q" type="search" placeholder="搜索文章或项目" aria-label="搜索文章或项目" maxlength="120" required>
+              <button type="submit">搜索</button>
+            </div>
+          </form>
         </header>
 
         <section class="blog-timeline" data-blog-timeline>
@@ -218,14 +205,8 @@
               </button>
             </h3>
 
-            <button class="blog-search-trigger" type="button" data-site-search-trigger data-search-scope="posts" aria-label="搜索文章">
-              <ion-icon name="search-outline"></ion-icon>
-              <span>文章搜索</span>
-              <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
-            </button>
           </div>
 
-          <p class="blog-search-status" data-blog-search-status aria-live="polite"></p>
           <div class="blog-tag-bar" data-blog-tag-list aria-label="按文章标签筛选"></div>
 
           <div class="blog-timeline-panel" id="blog-timeline-panel" data-blog-timeline-panel>
@@ -248,7 +229,6 @@
       <div class="page-shell">
         <nav class="page-navbar" aria-label="其他页面导航">
           <a class="page-brand" href="#home" data-nav-link data-nav-target="home">
-            <span class="brand-mark" aria-hidden="true">RF</span>
             <span>Renff Space</span>
           </a>
 
@@ -259,129 +239,54 @@
               <li><a class="page-nav-link" href="./projects.html">Projects</a></li>
               <li><a class="page-nav-link active" href="#other" data-nav-link data-nav-target="other">Other</a></li>
             </ul>
-            <button class="site-search-button" type="button" data-site-search-trigger aria-label="搜索">
-              <ion-icon name="search-outline"></ion-icon>
-              <span>搜索</span>
-              <ion-icon class="search-toggle-icon" name="chevron-down" aria-hidden="true"></ion-icon>
-            </button>
           </div>
         </nav>
 
         <header class="page-heading">
-          <p class="page-eyebrow">Contact / Directory</p>
           <h2 class="h2 article-title">Other</h2>
-          <p class="page-description">这里有联系方式、文章订阅和访客留言。</p>
+          <p class="page-description">可以在这里给我留言，也可以发邮件联系我。</p>
         </header>
 
-        <section class="other-card-grid" aria-label="公开入口">
+        <section class="other-card-grid" aria-label="联系方式与订阅">
           <article class="other-card">
-            <div class="other-card-top">
-              <div class="other-card-icon">
-                <ion-icon name="logo-github"></ion-icon>
-              </div>
-              <span class="other-card-badge">Public</span>
-            </div>
-            <p class="other-card-label">Open source</p>
-            <h3 class="other-card-title">GitHub</h3>
-            <p class="other-card-text">查看仓库、提交记录和正在持续整理的项目。</p>
-            <dl class="other-card-meta">
-              <div>
-                <dt>账号</dt>
-                <dd>@fangfren</dd>
-              </div>
-              <div>
-                <dt>内容</dt>
-                <dd>仓库、提交与项目</dd>
-              </div>
-            </dl>
+            <h3 class="other-card-title"><ion-icon name="logo-github" aria-hidden="true"></ion-icon>GitHub</h3>
+            <p class="other-card-text">我把公开项目和源码放在这里。</p>
             <a class="other-card-link" href="https://github.com/fangfren" target="_blank" rel="noopener noreferrer">
-              <span>打开 GitHub</span>
-              <ion-icon name="external-link-outline"></ion-icon>
+              <span>@fangfren</span>
+              <ion-icon name="external-link-outline" aria-hidden="true"></ion-icon>
             </a>
           </article>
 
-          <article class="other-card">
-            <div class="other-card-top">
-              <div class="other-card-icon">
-                <ion-icon name="mail-outline"></ion-icon>
-              </div>
-              <span class="other-card-badge">欢迎来信</span>
+          <article class="other-card" id="email" tabindex="-1">
+            <h3 class="other-card-title"><ion-icon name="mail-outline" aria-hidden="true"></ion-icon>邮箱</h3>
+            <p class="other-email-address">renf502@163.com</p>
+            <div class="other-email-actions">
+              <button class="other-copy-button" type="button" data-copy-value="renf502@163.com">
+                <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
+                <span>复制地址</span>
+              </button>
+              <a href="mailto:renf502@163.com">用邮件应用打开</a>
             </div>
-            <p class="other-card-label">Contact</p>
-            <h3 class="other-card-title">Email</h3>
-            <p class="other-card-text">适合交流学习记录、项目建议或其他长期沟通。</p>
-            <dl class="other-card-meta">
-              <div>
-                <dt>渠道</dt>
-                <dd>电子邮件</dd>
-              </div>
-              <div>
-                <dt>用途</dt>
-                <dd>项目与学习交流</dd>
-              </div>
-            </dl>
-            <a class="other-card-link" href="mailto:renf502@163.com">
-              <span>发送邮件</span>
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </a>
           </article>
 
           <article class="other-card">
-            <div class="other-card-top">
-              <div class="other-card-icon">
-                <ion-icon name="location-outline"></ion-icon>
-              </div>
-              <span class="other-card-badge">UTC+8</span>
-            </div>
-            <p class="other-card-label">Location</p>
-            <h3 class="other-card-title">Harbin</h3>
-            <p class="other-card-text">中国黑龙江省哈尔滨市，通常使用 Asia/Shanghai 时区。</p>
-            <dl class="other-card-meta">
-              <div>
-                <dt>城市</dt>
-                <dd>哈尔滨</dd>
-              </div>
-              <div>
-                <dt>时区</dt>
-                <dd>Asia/Shanghai</dd>
-              </div>
-            </dl>
+            <h3 class="other-card-title"><ion-icon name="location-outline" aria-hidden="true"></ion-icon>哈尔滨</h3>
+            <p class="other-card-text">黑龙江省，UTC+8</p>
             <button class="other-card-link" type="button" data-map-open>
               <span>查看地图</span>
-              <ion-icon name="map-outline"></ion-icon>
+              <ion-icon name="map-outline" aria-hidden="true"></ion-icon>
             </button>
           </article>
 
           <article class="other-card other-card-rss">
-            <div class="other-card-top">
-              <div class="other-card-icon">
-                <ion-icon name="rss-outline"></ion-icon>
-              </div>
-              <span class="other-card-badge">RSS 2.0 · 全文</span>
-            </div>
-            <p class="other-card-label">Syndication</p>
-            <h3 class="other-card-title">完整文章订阅</h3>
-            <p class="other-card-text">阅读器会自动获取封面、分类、作者和完整正文。不需要注册，也不会收到额外邮件。</p>
-            <p class="other-feed-status">
-              <ion-icon name="checkmark-circle-outline"></ion-icon>
-              <span data-feed-status aria-live="polite">已收录 2 篇文章 · 最近更新 2026年9月22日</span>
-            </p>
+            <h3 class="other-card-title"><ion-icon name="rss-outline" aria-hidden="true"></ion-icon>RSS 订阅</h3>
+            <p class="other-card-text">我的文章会通过 RSS 发布全文。</p>
             <div class="other-feed-url">
               <code>https://fangfren.github.io/feed.xml</code>
               <button class="other-copy-button" type="button" data-copy-value="https://fangfren.github.io/feed.xml">
-                <ion-icon name="copy-outline"></ion-icon>
+                <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
                 <span>复制地址</span>
               </button>
-            </div>
-            <div class="other-card-actions">
-              <button class="other-card-link" type="button" data-rss-open>
-                <span>获取订阅链接</span>
-                <ion-icon name="link-outline"></ion-icon>
-              </button>
-              <a class="other-card-link" href="#blog" data-nav-link data-nav-target="blog">
-                <span>浏览全部文章</span>
-                <ion-icon name="arrow-forward-outline"></ion-icon>
-              </a>
             </div>
           </article>
         </section>
@@ -390,35 +295,6 @@
           <h3 id="guestbook-title">访客留言</h3>
         </section>
 
-        <section class="site-directory" aria-labelledby="site-directory-title">
-          <div class="site-directory-heading">
-            <p class="page-eyebrow">Directory</p>
-            <h3 class="h3" id="site-directory-title">继续浏览</h3>
-          </div>
-
-          <div class="site-directory-list">
-            <a href="#blog" data-nav-link data-nav-target="blog">
-              <span>Blog</span>
-              <small>随笔、复盘与学习记录</small>
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </a>
-            <a href="./projects.html">
-              <span>Projects</span>
-              <small>C、JavaScript 与公开作品</small>
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </a>
-            <a href="./signal-lab.html">
-              <span>信号变换小实验</span>
-              <small>调整参数，看看信号和频谱怎么变</small>
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </a>
-            <a href="#home" data-nav-link data-nav-target="home">
-              <span>Home</span>
-              <small>返回整屏主页</small>
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </a>
-          </div>
-        </section>
       </div>
     </article>
 
@@ -476,7 +352,6 @@
   <script src="./assets/js/icons.js"></script>
   <script src="./assets/js/script.js"></script>
   <script src="./assets/js/map.js"></script>
-  <script src="./assets/js/search.js"></script>
 
 </body>
 

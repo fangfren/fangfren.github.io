@@ -19,6 +19,7 @@
     'arrow-back-outline': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     'arrow-forward-outline': '<path d="m12 5 7 7-7 7"/><path d="M5 12h14"/>',
     'caret-down-outline': '<path d="m6 9 6 6 6-6"/>',
+    'caret-up-outline': '<path d="m6 15 6-6 6 6"/>',
     'chevron-down': '<path d="m6 9 6 6 6-6"/>',
     'search-outline': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     'checkmark-outline': '<path d="m20 6-11 11-5-5"/>',
