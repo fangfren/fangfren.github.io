@@ -950,35 +950,27 @@ body.site-body {
   border-color: var(--accent);
 }
 
-.blog-tag-bar {
+.blog-list-header {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: -2px 0 20px;
+  gap: 8px 14px;
 }
 
-.blog-tag-filter {
-  min-height: 34px;
-  padding: 0 11px;
+.blog-tag-picker select {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 5px 8px;
   background: var(--surface-1);
   border: 1px solid var(--border-color);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 500;
-  transition:
-    border-color var(--transition-1),
-    color var(--transition-1),
-    background-color var(--transition-1);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
 }
 
-.blog-tag-filter:hover,
-.blog-tag-filter:focus-visible,
-.blog-tag-filter.active {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
+.blog-tag-picker select:focus-visible { outline: 2px solid var(--accent); }
 
 .blog-card-tags,
 .article-tags {
@@ -1465,12 +1457,38 @@ body.site-body {
 .site-search-result small { color: var(--text-muted); font-size: 0.8125rem; }
 .site-search-result p { color: var(--text-secondary); line-height: 1.6; }
 
-.site-search-result mark {
+:is(.site-search-result, .blog-post-link) mark {
   padding: 0 1px;
   border-radius: 2px;
   background: #f6d679;
   color: #2b2415;
 }
+
+.blog-search-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.blog-search-feedback p:not(:empty) { margin-block: 6px; }
+
+.blog-clear-search {
+  min-height: 36px;
+  margin-inline-start: auto;
+  color: var(--accent);
+}
+
+.blog-clear-search:is(:hover, :focus-visible) { text-decoration: underline; }
+.blog-clear-search[hidden] { display: none; }
+.blog-heading input::-webkit-search-cancel-button { display: none; }
+
+.blog-timeline-item:not(:has(~ .blog-timeline-item:not([hidden])))::before { content: none; }
+
+.search-heading .article-back-button { margin-bottom: 12px; }
 
 .blog-heading h2:focus { outline: none; }
 
@@ -1765,7 +1783,7 @@ body.site-body {
   .blog-timeline-content time,
   .blog-timeline-meta { font-size: 0.75rem; }
 
-  .blog-tag-filter,
+  .blog-tag-picker select,
   .projects-view .filter-item button,
   .article-back-button,
   .article-preferences select { min-height: 40px; }

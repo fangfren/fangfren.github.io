@@ -187,15 +187,20 @@
             <h2 class="h2 article-title" id="blog-title" tabindex="-1">Blog</h2>
             <p class="page-description">我在这里写信号处理和 FMCW 测距的笔记，也记录做工具时遇到的问题和解决办法。</p>
           </div>
-          <form class="search-query" action="./search.html" method="get" role="search" aria-label="站内搜索">
+          <form class="search-query" action="./index.html#blog" method="get" role="search" aria-label="搜索文章"
+            data-blog-search data-search-src="./assets/js/search.js" data-search-index-src="{{SEARCH_INDEX}}">
             <div class="search-page-control">
-              <input name="q" type="search" placeholder="搜索文章或项目" aria-label="搜索文章或项目" maxlength="120" required>
+              <input name="q" type="search" placeholder="搜索文章" aria-label="搜索文章" maxlength="120" required>
               <button type="submit">搜索</button>
+            </div>
+            <div class="blog-search-feedback">
+              <p data-blog-search-status role="status"></p>
+              <button class="blog-clear-search" type="button" data-blog-clear-search hidden>清除搜索</button>
             </div>
           </form>
         </header>
 
-        <section class="blog-timeline" data-blog-timeline>
+        <section class="blog-timeline" data-blog-timeline{{BLOG_TIMELINE_HIDDEN}}>
           <div class="blog-section-header">
             <h3 class="h3 blog-section-title">
               <button class="blog-timeline-heading" type="button" data-blog-timeline-toggle
@@ -204,23 +209,27 @@
                 <ion-icon name="caret-down-outline"></ion-icon>
               </button>
             </h3>
-
           </div>
 
-          <div class="blog-tag-bar" data-blog-tag-list aria-label="按文章标签筛选"></div>
-
           <div class="blog-timeline-panel" id="blog-timeline-panel" data-blog-timeline-panel>
-            <ol class="blog-timeline-list" data-blog-timeline-list></ol>
+            <ol class="blog-timeline-list" data-blog-timeline-list>{{BLOG_TIMELINE}}</ol>
           </div>
         </section>
 
         <section class="blog-posts" aria-label="博客文章列表">
-          <div class="blog-section-header">
+          <div class="blog-section-header blog-list-header">
             <h3 class="h3 blog-section-title">文章</h3>
+            <label class="blog-tag-picker"{{BLOG_TAGS_HIDDEN}}>
+              <span class="sr-only">按文章标签筛选</span>
+              <select data-blog-tag>
+                <option value="">全部标签</option>
+                {{BLOG_TAG_OPTIONS}}
+              </select>
+            </label>
           </div>
 
-          <ul class="blog-posts-list" data-blog-list></ul>
-          <p class="blog-empty" data-blog-empty hidden>还没有发布文章。</p>
+          <ul class="blog-posts-list" data-blog-list>{{BLOG_CARDS}}</ul>
+          <p class="blog-empty" data-blog-empty{{BLOG_EMPTY_HIDDEN}}>还没有发布文章。</p>
         </section>
       </div>
     </article>
@@ -347,8 +356,6 @@
 
   <script src="./assets/js/comment-config.js"></script>
   <script src="./assets/js/comments.js"></script>
-  <script src="./assets/js/site-data.js"></script>
-  <script src="./assets/js/blog-posts.js"></script>
   <script src="./assets/js/icons.js"></script>
   <script src="./assets/js/script.js"></script>
   <script src="./assets/js/map.js"></script>

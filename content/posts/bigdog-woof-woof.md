@@ -4,7 +4,6 @@ title: BigDog Woof Woof：给 Codex 任务完成加一声提示音
 date: 2026-10-01
 category: 项目复盘
 tags:
-  - C
   - Windows
   - Codex
 readingTime: 6 分钟

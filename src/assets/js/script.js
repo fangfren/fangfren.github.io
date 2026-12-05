@@ -3,15 +3,31 @@
 const homeQuotes = [
   { text: '千里之行，始于足下。', source: '老子《道德经》' },
   { text: '认识你自己。', source: '德尔斐箴言' },
-  { text: '未经审视的人生不值得过。', source: '苏格拉底' },
-  { text: '凡不能毁灭我的，必使我更强大。', source: '尼采' },
-  { text: '知之为知之，不知为不知，是知也。', source: '《论语》' },
+  { text: '未经审视的人生不值得过。', source: '柏拉图《苏格拉底的申辩》' },
+  { text: '凡不能毁灭我的，必使我更强大。', source: '尼采《偶像的黄昏》' },
+  { text: '知之为知之，不知为不知，是知也。', source: '《论语·为政》' },
   { text: '山重水复疑无路，柳暗花明又一村。', source: '陆游《游山西村》' },
   { text: '不积跬步，无以至千里。', source: '荀子《劝学》' },
   { text: '凡是过往，皆为序章。', source: '莎士比亚《暴风雨》' },
   { text: '知足不辱，知止不殆。', source: '老子《道德经》' },
-  { text: '路漫漫其修远兮，吾将上下而求索。', source: '屈原《离骚》' }
+  { text: '路漫漫其修远兮，吾将上下而求索。', source: '屈原《离骚》' },
+  { text: '行到水穷处，坐看云起时。', source: '王维《终南别业》' },
+  { text: '明月松间照，清泉石上流。', source: '王维《山居秋暝》' },
+  { text: '纸上得来终觉浅，绝知此事要躬行。', source: '陆游《冬夜读书示子聿》' },
+  { text: '人生到处知何似，应似飞鸿踏雪泥。', source: '苏轼《和子由渑池怀旧》' },
+  { text: '回首向来萧瑟处，归去，也无风雨也无晴。', source: '苏轼《定风波》' },
+  { text: '苟日新，日日新，又日新。', source: '《礼记·大学》' },
+  { text: '学而不思则罔，思而不学则殆。', source: '《论语·为政》' },
+  { text: '知者不惑，仁者不忧，勇者不惧。', source: '《论语·子罕》' },
+  { text: '博学之，审问之，慎思之，明辨之，笃行之。', source: '《礼记·中庸》' },
+  { text: '操千曲而后晓声，观千剑而后识器。', source: '刘勰《文心雕龙·知音》' },
+  { text: '问渠那得清如许？为有源头活水来。', source: '朱熹《观书有感·其一》' },
+  { text: '潮平两岸阔，风正一帆悬。', source: '王湾《次北固山下》' },
+  { text: '海内存知己，天涯若比邻。', source: '王勃《送杜少府之任蜀州》' },
+  { text: '采菊东篱下，悠然见南山。', source: '陶渊明《饮酒·其五》' },
+  { text: '如果我看得更远，那是因为我站在巨人的肩膀上。', source: '牛顿致罗伯特·胡克的信' }
 ];
+let homeQuote;
 
 const homeBackdrop = document.querySelector('.home-backdrop');
 const homeWallpaperImage = document.querySelector('[data-home-wallpaper]');
@@ -89,22 +105,23 @@ async function updateBingWallpaper() {
 }
 
 function updateHomeQuote() {
-  const quoteElement = document.querySelector('[data-home-quote]');
-  const sourceElement = document.querySelector('[data-home-quote-source]');
+  if (homeQuote) return;
 
-  if (!quoteElement || !sourceElement) {
-    return;
+  try {
+    const saved = sessionStorage.getItem('renff-home-quote');
+    homeQuote = homeQuotes.find(quote => quote.text === saved);
+  } catch {
+    // A tab can still keep its quote in memory without browser storage.
   }
 
-  const currentText = quoteElement.textContent;
-  let nextQuote = homeQuotes[Math.floor(Math.random() * homeQuotes.length)];
-
-  if (homeQuotes.length > 1 && nextQuote.text === currentText) {
-    nextQuote = homeQuotes[(homeQuotes.indexOf(nextQuote) + 1) % homeQuotes.length];
+  if (!homeQuote) {
+    homeQuote = homeQuotes[Math.floor(Math.random() * homeQuotes.length)];
+    try {
+      sessionStorage.setItem('renff-home-quote', homeQuote.text);
+    } catch {}
   }
-
-  quoteElement.textContent = nextQuote.text;
-  sourceElement.textContent = nextQuote.source;
+  document.querySelector('[data-home-quote]').textContent = homeQuote.text;
+  document.querySelector('[data-home-quote-source]').textContent = homeQuote.source;
 }
 
 const avatarFlip = document.querySelector('.hero-avatar-flip');
@@ -175,341 +192,238 @@ if (sidebar && sidebarButton) {
   });
 }
 
-const blogPosts = Array.isArray(window.RENFF_BLOG_POSTS)
-  ? window.RENFF_BLOG_POSTS.slice()
-  : [];
 const blogList = document.querySelector('[data-blog-list]');
 const blogEmpty = document.querySelector('[data-blog-empty]');
 const blogTimeline = document.querySelector('[data-blog-timeline]');
 const blogTimelineList = document.querySelector('[data-blog-timeline-list]');
 const blogTimelinePanel = document.querySelector('[data-blog-timeline-panel]');
 const blogTimelineToggle = document.querySelector('[data-blog-timeline-toggle]');
-const blogTagList = document.querySelector('[data-blog-tag-list]');
+const blogTag = document.querySelector('[data-blog-tag]');
+const blogSearchForm = document.querySelector('[data-blog-search]');
+const blogSearchInput = blogSearchForm.elements.q;
+const blogSearchStatus = document.querySelector('[data-blog-search-status]');
+const clearBlogSearch = document.querySelector('[data-blog-clear-search]');
 const blogReturnKey = 'renff-blog-return';
-let selectedBlogTag = '';
-const blogDateFormatter = new Intl.DateTimeFormat('zh-CN', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric'
+let blogItems;
+let blogSearch;
+let blogView;
+
+function getBlogItems() {
+  if (blogItems) return blogItems;
+
+  const timelineEntries = new Map(Array.from(blogTimelineList.children, row => [
+    row.firstElementChild.dataset.blogScrollTarget, row
+  ]));
+  blogItems = Array.from(blogList.children, row => {
+    const link = row.firstElementChild;
+    const slug = link.dataset.blogSlug;
+    const titleNode = row.querySelector('.blog-item-title');
+    const summaryNode = row.querySelector('.blog-text');
+    const tagNodes = Array.from(row.querySelectorAll('.blog-card-tags li'));
+    return {
+      slug, row, link, titleNode, summaryNode, tagNodes,
+      title: titleNode.textContent,
+      summary: summaryNode.textContent,
+      category: row.querySelector('.blog-category').textContent,
+      tags: tagNodes.map(node => node.textContent),
+      timeline: timelineEntries.get(slug)
+    };
+  });
+  return blogItems;
+}
+
+function loadBlogSearch() {
+  if (!blogSearch) {
+    const moduleUrl = new URL(blogSearchForm.dataset.searchSrc, document.baseURI);
+    blogSearch = import(moduleUrl.href).then(async search => {
+      const bodyText = await search.loadArticleText(blogSearchForm.dataset.searchIndexSrc).catch(() => null);
+      if (!bodyText) blogSearch = null;
+      const items = getBlogItems().map(({ slug, title, summary, category, tags }) => ({
+        slug, title, summary, details: bodyText?.[slug] || '', tags: [category, ...tags]
+      }));
+      return { ...search, find: search.createSearch(items), fullText: Boolean(bodyText) };
+    }).catch(error => {
+      blogSearch = null;
+      throw error;
+    });
+  }
+  return blogSearch;
+}
+
+function renderBlogView({ query, tag }, search) {
+  const { matches, pattern } = search?.find(query) || {};
+  const found = matches && new Map(matches.map(({ item }) => [item.slug, item]));
+  let visibleCount = 0;
+
+  for (const item of getBlogItems()) {
+    const result = found?.get(item.slug);
+    const show = (!tag || item.tags.includes(tag)) && (!found || Boolean(result));
+    item.row.hidden = !show;
+    item.timeline.hidden = !show;
+    if (!show) continue;
+    visibleCount += 1;
+
+    if (result) {
+      search.highlight(item.titleNode, item.title, pattern);
+      search.highlight(item.summaryNode, search.excerpt(result, pattern), pattern);
+      item.tagNodes.forEach((node, i) => search.highlight(node, item.tags[i], pattern));
+    } else {
+      item.titleNode.textContent = item.title;
+      item.summaryNode.textContent = item.summary;
+      item.tagNodes.forEach((node, i) => { node.textContent = item.tags[i]; });
+    }
+  }
+
+  blogTimeline.hidden = visibleCount === 0;
+  blogEmpty.hidden = visibleCount > 0;
+  blogEmpty.textContent = query
+    ? '没有匹配的文章，可以换个关键词或清除搜索。'
+    : tag ? '这个标签下暂时没有文章。' : '还没有发布文章。';
+  blogSearchStatus.textContent = query
+    ? '找到 ' + visibleCount + ' 篇文章' + (search.fullText ? '' : ' · 当前搜索标题、摘要和标签')
+    : '';
+}
+
+function restoreBlogScroll(state) {
+  if (Number.isFinite(state?.scrollY)) {
+    requestAnimationFrame(() => {
+      if (document.body.dataset.page === 'blog') window.scrollTo({ top: state.scrollY, behavior: 'instant' });
+    });
+  }
+}
+
+async function showBlogView(returnState) {
+  const params = new URLSearchParams(location.search);
+  const query = (params.get('q') || '').slice(0, blogSearchInput.maxLength).trim();
+  const tag = params.get('tag') || '';
+  blogTag.value = tag;
+  if (blogTag.selectedIndex === -1) blogTag.value = '';
+  blogSearchInput.value = query;
+  clearBlogSearch.hidden = !query;
+
+  const view = { query, tag: blogTag.value };
+  if (blogView?.query === query && blogView.tag === view.tag && !returnState) return;
+  blogView = view;
+
+  if (!query) {
+    renderBlogView(view);
+    restoreBlogScroll(returnState);
+    return;
+  }
+
+  blogSearchStatus.textContent = '正在搜索…';
+  try {
+    const search = await loadBlogSearch();
+    if (blogView !== view || document.body.dataset.page !== 'blog') return;
+    renderBlogView(view, search);
+    if (!search.fullText) blogView = null;
+  } catch {
+    if (blogView !== view || document.body.dataset.page !== 'blog') return;
+    renderBlogView({ ...view, query: '' });
+    blogView = null;
+    blogSearchStatus.textContent = '暂时无法搜索，请重试。';
+  }
+  restoreBlogScroll(returnState);
+}
+
+function setBlogFilters(query, tag) {
+  const url = new URL(location.href);
+  if (query) url.searchParams.set('q', query);
+  else url.searchParams.delete('q');
+  if (tag) url.searchParams.set('tag', tag);
+  else url.searchParams.delete('tag');
+  if (url.href !== location.href) history.pushState(null, '', url);
+  lastRouteUrl = location.href;
+  showBlogView();
+}
+
+blogSearchForm.addEventListener('submit', event => {
+  event.preventDefault();
+  setBlogFilters(blogSearchInput.value.trim(), blogTag.value);
+});
+blogSearchInput.addEventListener('focus', () => {
+  loadBlogSearch().catch(() => {});
+});
+blogSearchInput.addEventListener('input', () => {
+  if (!blogSearchInput.value && !clearBlogSearch.hidden) setBlogFilters('', blogTag.value);
+});
+clearBlogSearch.addEventListener('click', () => {
+  setBlogFilters('', blogTag.value);
+  blogSearchInput.focus();
+});
+blogTag.addEventListener('change', () => {
+  setBlogFilters(new URLSearchParams(location.search).get('q') || '', blogTag.value);
 });
 
-function formatBlogDate(dateString) {
-  const date = new Date(dateString + 'T00:00:00');
-  return Number.isNaN(date.getTime()) ? dateString : blogDateFormatter.format(date);
-}
-
-function showBlogBannerFallback(banner, post) {
-  if (banner.querySelector('.blog-banner-marker')) {
-    return;
-  }
-
-  banner.classList.add('blog-banner-fallback');
-  const marker = document.createElement('span');
-  marker.className = 'blog-banner-marker';
-  marker.textContent = post.category || 'Blog';
-  banner.appendChild(marker);
-}
-
-function createBlogCard(post) {
-  const item = document.createElement('li');
-  item.className = 'blog-post-item';
-
-  const link = document.createElement('a');
-  link.className = 'blog-post-link';
-  link.href = post.url || './posts/' + encodeURIComponent(post.slug) + '.html';
-  link.dataset.blogSlug = post.slug;
-  link.dataset.blogTags = (post.tags || []).join('|');
-  link.setAttribute('aria-label', '阅读文章：' + post.title);
-
-  const banner = document.createElement(post.cover ? 'figure' : 'div');
-  banner.className = 'blog-banner-box';
-
-  if (post.cover) {
-    const image = document.createElement('img');
-    image.src = post.cover;
-    image.alt = post.coverAlt || post.title;
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    image.addEventListener('error', function () {
-      image.remove();
-      showBlogBannerFallback(banner, post);
-    });
-    banner.appendChild(image);
-  } else {
-    showBlogBannerFallback(banner, post);
-  }
-
-  const content = document.createElement('div');
-  content.className = 'blog-content';
-
-  const meta = document.createElement('div');
-  meta.className = 'blog-meta';
-
-  const category = document.createElement('span');
-  category.className = 'blog-category';
-  category.textContent = post.category || 'Blog';
-
-  const dot = document.createElement('span');
-  dot.className = 'dot';
-
-  const time = document.createElement('time');
-  time.dateTime = post.date;
-  time.textContent = formatBlogDate(post.date);
-
-  const title = document.createElement('h3');
-  title.className = 'h4 blog-item-title';
-  title.textContent = post.title;
-
-  const summary = document.createElement('p');
-  summary.className = 'blog-text';
-  summary.textContent = post.summary || '';
-
-  const tags = document.createElement('ul');
-  tags.className = 'blog-card-tags';
-  tags.setAttribute('aria-label', post.title + ' 文章标签');
-
-  (post.tags || []).slice(0, 3).forEach(function (tag) {
-    const item = document.createElement('li');
-    item.textContent = tag;
-    tags.appendChild(item);
-  });
-
-  const readMore = document.createElement('span');
-  readMore.className = 'blog-read-more';
-  readMore.textContent = '阅读全文';
-
-  meta.append(category, dot, time);
-  content.append(meta, title, summary, tags, readMore);
-  link.append(banner, content);
-  item.appendChild(link);
-
-  return item;
-}
-
-function createBlogTimelineItem(post) {
-  const item = document.createElement('li');
-  item.className = 'blog-timeline-item';
-
-  const button = document.createElement('button');
-  button.className = 'blog-timeline-button';
-  button.type = 'button';
-  button.dataset.blogScrollTarget = post.slug;
-  button.dataset.blogTags = (post.tags || []).join('|');
-  button.setAttribute('aria-label', '跳转到文章：' + post.title);
-
-  const marker = document.createElement('span');
-  marker.className = 'blog-timeline-marker';
-  marker.setAttribute('aria-hidden', 'true');
-
-  const content = document.createElement('span');
-  content.className = 'blog-timeline-content';
-
-  const time = document.createElement('time');
-  time.dateTime = post.date;
-  time.textContent = formatBlogDate(post.date);
-
-  const title = document.createElement('strong');
-  title.className = 'blog-timeline-title';
-  title.textContent = post.title;
-
-  const meta = document.createElement('span');
-  meta.className = 'blog-timeline-meta';
-  meta.textContent = [post.category || 'Blog', post.readingTime]
-    .filter(Boolean)
-    .join(' · ');
-
-  content.append(time, title, meta);
-  button.append(marker, content);
-  item.appendChild(button);
-
-  return item;
-}
-
-function renderBlogTags() {
-  if (!blogTagList) {
-    return;
-  }
-
-  const tags = Array.from(new Set(blogPosts.flatMap(function (post) {
-    return Array.isArray(post.tags) ? post.tags : [];
-  }))).sort(function (first, second) {
-    return first.localeCompare(second, 'zh-CN');
-  });
-
-  const buttons = ['全部'].concat(tags).map(function (tag, index) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'blog-tag-filter';
-    button.dataset.blogTag = index === 0 ? '' : tag;
-    button.textContent = tag;
-    const isSelected = selectedBlogTag === button.dataset.blogTag;
-    button.classList.toggle('active', isSelected);
-    button.setAttribute('aria-pressed', String(isSelected));
-    return button;
-  });
-
-  blogTagList.replaceChildren(...buttons);
-}
-
-function renderBlogPosts() {
-  if (!blogList) {
-    return;
-  }
-
-  blogPosts.sort(function (first, second) {
-    return new Date(second.date) - new Date(first.date);
-  });
-
-  const cards = blogPosts.map(createBlogCard);
-  blogList.replaceChildren(...cards);
-
-  if (blogTimelineList) {
-    const timelineItems = blogPosts.map(createBlogTimelineItem);
-    blogTimelineList.replaceChildren(...timelineItems);
-  }
-
-  if (blogTimeline) {
-    blogTimeline.hidden = blogPosts.length === 0;
-  }
-
-  if (blogEmpty) {
-    blogEmpty.hidden = blogPosts.length > 0;
-  }
-
-  renderBlogTags();
-  filterBlogPosts();
-}
-
-function filterBlogPosts() {
-  let matches = 0;
-
-  blogList?.querySelectorAll('[data-blog-slug]').forEach(function (card) {
-    const show = !selectedBlogTag || card.dataset.blogTags.split('|').includes(selectedBlogTag);
-    card.closest('.blog-post-item').hidden = !show;
-    if (show) matches += 1;
-  });
-
-  blogTimelineList?.querySelectorAll('[data-blog-scroll-target]').forEach(function (button) {
-    const show = !selectedBlogTag || button.dataset.blogTags.split('|').includes(selectedBlogTag);
-    button.closest('.blog-timeline-item').hidden = !show;
-  });
-
-  if (blogEmpty) {
-    blogEmpty.hidden = matches > 0;
-    blogEmpty.textContent = blogPosts.length ? '这个标签下暂时没有文章。' : '还没有发布文章。';
-  }
-}
-
 function setTimelineCollapsed(collapsed) {
-  if (!blogTimeline || !blogTimelineToggle || !blogTimelinePanel) {
-    return;
-  }
-
   blogTimeline.classList.toggle('is-collapsed', collapsed);
   blogTimelineToggle.setAttribute('aria-expanded', String(!collapsed));
   blogTimelinePanel.setAttribute('aria-hidden', String(collapsed));
   blogTimelinePanel.toggleAttribute('inert', collapsed);
 }
 
-function scrollToBlogCard(slug) {
-  if (!blogList) {
-    return;
-  }
+blogTimelineToggle.addEventListener('click', function () {
+  setTimelineCollapsed(blogTimelineToggle.getAttribute('aria-expanded') === 'true');
+});
+blogTimelineList.addEventListener('click', function (event) {
+  const button = event.target.closest('[data-blog-scroll-target]');
+  if (!button) return;
 
-  const card = Array.from(blogList.querySelectorAll('[data-blog-slug]')).find(function (item) {
-    return item.dataset.blogSlug === slug;
-  });
-
-  if (!card) {
-    return;
-  }
+  const card = getBlogItems().find(item => item.slug === button.dataset.blogScrollTarget)?.link;
+  if (!card) return;
 
   card.focus({ preventScroll: true });
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  card.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'center' });
-
+  card.scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'center' });
   card.classList.remove('blog-post-highlight');
-  window.requestAnimationFrame(function () {
-    card.classList.add('blog-post-highlight');
-  });
+  requestAnimationFrame(() => card.classList.add('blog-post-highlight'));
+  window.setTimeout(() => card.classList.remove('blog-post-highlight'), 1800);
+});
 
-  window.setTimeout(function () {
-    card.classList.remove('blog-post-highlight');
-  }, 1800);
+function showBlogCoverFallback(image) {
+  const banner = image.closest('.blog-banner-box');
+  const marker = document.createElement('span');
+  marker.className = 'blog-banner-marker';
+  marker.textContent = banner.closest('[data-blog-slug]').querySelector('.blog-category').textContent;
+  banner.classList.add('blog-banner-fallback');
+  image.replaceWith(marker);
 }
 
-if (blogTimelineToggle) {
-  blogTimelineToggle.addEventListener('click', function () {
-    setTimelineCollapsed(blogTimelineToggle.getAttribute('aria-expanded') === 'true');
-  });
-}
-
-if (blogTimelineList) {
-  blogTimelineList.addEventListener('click', function (event) {
-    const timelineButton = event.target.closest('[data-blog-scroll-target]');
-
-    if (!timelineButton) {
-      return;
-    }
-
-    scrollToBlogCard(timelineButton.dataset.blogScrollTarget);
-  });
-}
-
-if (blogTagList) {
-  blogTagList.addEventListener('click', function (event) {
-    const button = event.target.closest('[data-blog-tag]');
-
-    if (!button) {
-      return;
-    }
-
-    selectedBlogTag = button.dataset.blogTag;
-    blogTagList.querySelectorAll('[data-blog-tag]').forEach(function (tag) {
-      const isSelected = tag === button;
-      tag.classList.toggle('active', isSelected);
-      tag.setAttribute('aria-pressed', String(isSelected));
-    });
-    filterBlogPosts();
-  });
+blogList.addEventListener('error', event => {
+  if (event.target.matches('.blog-banner-box img')) showBlogCoverFallback(event.target);
+}, true);
+for (const image of blogList.querySelectorAll('img')) {
+  if (image.complete && image.currentSrc && !image.naturalWidth) showBlogCoverFallback(image);
 }
 
 function takeBlogReturnState() {
   try {
     const saved = sessionStorage.getItem(blogReturnKey);
     sessionStorage.removeItem(blogReturnKey);
-    return JSON.parse(saved);
+    const state = JSON.parse(saved);
+    return state?.url === location.pathname + location.search + '#blog' ? state : null;
   } catch {
     return null;
   }
 }
 
-if (blogList) {
-  blogList.addEventListener('click', function (event) {
-    const card = event.target.closest('[data-blog-slug]');
+blogList.addEventListener('click', function (event) {
+  const card = event.target.closest('[data-blog-slug]');
+  if (!card || event.defaultPrevented || event.button !== 0 ||
+    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-    if (!card || event.defaultPrevented || event.button !== 0 ||
-      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-
-    try {
-      sessionStorage.setItem(blogReturnKey, JSON.stringify({
-        tag: selectedBlogTag,
-        collapsed: blogTimeline?.classList.contains('is-collapsed') || false,
-        scrollY: window.scrollY
-      }));
-    } catch {
-      // Article links still work when browser storage is unavailable.
-    }
-  });
-
-  window.addEventListener('pageshow', function (event) {
-    if (event.persisted && document.body.dataset.page === 'blog') {
-      takeBlogReturnState();
-    }
-  });
-}
+  try {
+    sessionStorage.setItem(blogReturnKey, JSON.stringify({
+      url: location.pathname + location.search + '#blog',
+      collapsed: blogTimeline.classList.contains('is-collapsed'),
+      scrollY: window.scrollY
+    }));
+  } catch {
+    // Links and the current search still work without browser storage.
+  }
+});
+window.addEventListener('pageshow', function (event) {
+  if (event.persisted && document.body.dataset.page === 'blog') takeBlogReturnState();
+});
 
 const copyButtons = document.querySelectorAll('[data-copy-value]');
 
@@ -573,8 +487,9 @@ copyButtons.forEach(function (button) {
 
 const navigationLinks = document.querySelectorAll('[data-nav-link]');
 const pages = document.querySelectorAll('[data-page]');
+let lastRouteUrl;
 
-function showPage(target, updateHash) {
+function showPage(target, updateHash, returnState) {
   let targetExists = false;
 
   navigationLinks.forEach(function (link) {
@@ -593,18 +508,26 @@ function showPage(target, updateHash) {
 
   document.body.dataset.page = target;
 
+  if (updateHash) {
+    const url = new URL(location.href);
+    url.searchParams.delete('q');
+    url.searchParams.delete('tag');
+    if (target !== 'home' || url.hash) url.hash = target;
+    if (url.href !== location.href) history.pushState(null, '', url);
+  }
+
+  lastRouteUrl = location.href;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (target === 'blog') {
+    if (returnState) setTimelineCollapsed(returnState.collapsed === true);
+    showBlogView(returnState);
+  } else {
+    blogView = null;
+  }
   if (target === 'home') {
     updateHomeQuote();
+    scheduleHomeWallpaper();
   }
-
-  if (updateHash) {
-    const hash = '#' + target;
-    if (location.hash !== hash && (target !== 'home' || location.hash)) {
-      history.pushState(null, '', hash);
-    }
-  }
-
-  window.scrollTo({ top: 0, behavior: 'instant' });
   return true;
 }
 
@@ -619,8 +542,8 @@ function getRouteFromHash() {
   return { page: page === 'about' ? 'home' : page, anchor };
 }
 
-function showRoute(route) {
-  if (!showPage(route.page, false)) {
+function showRoute(route, returnState) {
+  if (!showPage(route.page, false, returnState)) {
     showPage('home', false);
     return;
   }
@@ -640,9 +563,19 @@ navigationLinks.forEach(function (link) {
   });
 });
 
-window.addEventListener('hashchange', function () {
-  showRoute(getRouteFromHash());
-});
+function followBrowserHistory() {
+  if (location.href === lastRouteUrl) return;
+  const route = getRouteFromHash();
+  if (route.page === 'blog' && document.body.dataset.page === 'blog' && !route.anchor) {
+    lastRouteUrl = location.href;
+    showBlogView();
+  } else {
+    showRoute(route);
+  }
+}
+
+window.addEventListener('popstate', followBrowserHistory);
+window.addEventListener('hashchange', followBrowserHistory);
 
 const homePage = document.querySelector('.home-page');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -754,34 +687,19 @@ homePage.addEventListener('wheel', function (event) {
   }
 }, { passive: true });
 
-const initialRoute = getRouteFromHash();
-const blogReturnState = initialRoute.page === 'blog' ? takeBlogReturnState() : null;
+let wallpaperScheduled = false;
+function scheduleHomeWallpaper() {
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (wallpaperScheduled || connection?.saveData || /2g/.test(connection?.effectiveType || '')) return;
 
-if (blogReturnState && blogPosts.some(function (post) {
-  return post.tags?.includes(blogReturnState.tag);
-})) {
-  selectedBlogTag = blogReturnState.tag;
-}
-
-renderBlogPosts();
-setTimelineCollapsed(blogReturnState?.collapsed === true);
-showRoute(initialRoute);
-
-if (Number.isFinite(blogReturnState?.scrollY)) {
-  requestAnimationFrame(function () {
-    window.scrollTo({ top: blogReturnState.scrollY, behavior: 'instant' });
-  });
-}
-
-const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-const shouldLoadRemoteWallpaper = !(connection && (connection.saveData || /2g/.test(connection.effectiveType || '')));
-
-if (shouldLoadRemoteWallpaper) {
-  const scheduleWallpaper = window.requestIdleCallback || function (callback) {
-    return window.setTimeout(callback, 1800);
+  wallpaperScheduled = true;
+  const load = () => {
+    if (document.body.dataset.page === 'home') updateBingWallpaper();
+    else wallpaperScheduled = false;
   };
-
-  scheduleWallpaper(function () {
-    updateBingWallpaper();
-  }, { timeout: 3500 });
+  if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 3500 });
+  else window.setTimeout(load, 1800);
 }
+
+const initialRoute = getRouteFromHash();
+showRoute(initialRoute, initialRoute.page === 'blog' ? takeBlogReturnState() : null);

@@ -32,6 +32,12 @@ const siteDescription = '记录代码、学习与持续创造。';
 const siteEmail = 'renf502@163.com';
 const defaultFeedImage = 'assets/images/profile/profile_photo.png';
 const searchTextLimit = 2000;
+const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'Asia/Shanghai'
+});
 
 const require = createRequire(import.meta.url);
 const katexPackagePath = require.resolve('katex/package.json');
@@ -121,12 +127,7 @@ function clipText(value, limit) {
 }
 
 function formatDate(dateString) {
-  return new Intl.DateTimeFormat('zh-CN', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'Asia/Shanghai'
-  }).format(new Date(dateString + 'T00:00:00+08:00'));
+  return dateFormatter.format(new Date(dateString + 'T00:00:00+08:00'));
 }
 
 function normalizeDate(value) {
@@ -535,13 +536,12 @@ async function buildArticle(article, workRoot) {
   }
 
   const fullSearchText = searchText || stripHtml(contentHtml);
-  searchText = clipText(fullSearchText, searchTextLimit);
   post.title = post.title || post.slug;
   post.summary = post.summary || clipText(fullSearchText, 120);
   post.readingTime = post.readingTime || estimateReadingTime(fullSearchText);
   post.coverAlt = post.coverAlt || post.title;
   post.content = contentHtml;
-  post.searchText = searchText;
+  post.searchText = fullSearchText;
   post.url = './posts/' + post.slug + '.html';
 
   return post;
@@ -585,6 +585,56 @@ function renderTags(post) {
   return tags.length ? '<ul class="article-tags" aria-label="文章标签">' + tags.map(function (tag) {
     return '<li>' + escapeHtml(tag) + '</li>';
   }).join('') + '</ul>' : '';
+}
+
+function renderBlogCard(post) {
+  const title = escapeHtml(post.title);
+  const category = escapeHtml(post.category || 'Blog');
+  const cover = post.cover
+    ? '<figure class="blog-banner-box"><img src="' + escapeHtml(post.cover) + '" alt="'
+      + escapeHtml(post.coverAlt) + '" loading="lazy" decoding="async"></figure>'
+    : '<div class="blog-banner-box blog-banner-fallback"><span class="blog-banner-marker">' + category + '</span></div>';
+  const tags = post.tags.map(tag => '<li>' + escapeHtml(tag) + '</li>').join('');
+
+  return [
+    '<li class="blog-post-item"><a class="blog-post-link" href="' + escapeHtml(post.url)
+      + '" data-blog-slug="' + escapeHtml(post.slug) + '" aria-label="阅读文章：' + title + '">',
+    cover,
+    '<div class="blog-content"><div class="blog-meta"><span class="blog-category">' + category + '</span>',
+    '<span class="dot"></span><time datetime="' + escapeHtml(post.date) + '">' + formatDate(post.date) + '</time></div>',
+    '<h3 class="h4 blog-item-title">' + title + '</h3>',
+    '<p class="blog-text">' + escapeHtml(post.summary) + '</p>',
+    tags ? '<ul class="blog-card-tags" aria-label="文章标签">' + tags + '</ul>' : '',
+    '<span class="blog-read-more">阅读全文</span></div></a></li>'
+  ].join('');
+}
+
+function renderBlogTimelineItem(post) {
+  const title = escapeHtml(post.title);
+  return [
+    '<li class="blog-timeline-item"><button class="blog-timeline-button" type="button" data-blog-scroll-target="'
+      + escapeHtml(post.slug) + '" aria-label="跳转到文章：' + title + '">',
+    '<span class="blog-timeline-marker" aria-hidden="true"></span><span class="blog-timeline-content">',
+    '<time datetime="' + escapeHtml(post.date) + '">' + formatDate(post.date) + '</time>',
+    '<strong class="blog-timeline-title">' + title + '</strong>',
+    '<span class="blog-timeline-meta">' + escapeHtml([post.category || 'Blog', post.readingTime].filter(Boolean).join(' · ')),
+    '</span></span></button></li>'
+  ].join('');
+}
+
+function renderBlogIndex(template, posts, searchIndex) {
+  const byDate = posts.slice().sort((first, second) => second.date.localeCompare(first.date));
+  const tags = [...new Set(posts.flatMap(post => post.tags))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const replacements = {
+    '{{SEARCH_INDEX}}': searchIndex,
+    '{{BLOG_CARDS}}': byDate.map(renderBlogCard).join('\n'),
+    '{{BLOG_TIMELINE}}': byDate.map(renderBlogTimelineItem).join('\n'),
+    '{{BLOG_TIMELINE_HIDDEN}}': posts.length ? '' : ' hidden',
+    '{{BLOG_EMPTY_HIDDEN}}': posts.length ? ' hidden' : '',
+    '{{BLOG_TAGS_HIDDEN}}': tags.length ? '' : ' hidden',
+    '{{BLOG_TAG_OPTIONS}}': tags.map(tag => '<option>' + escapeHtml(tag) + '</option>').join('\n')
+  };
+  return template.replace(/\{\{[A-Z_]+\}\}/g, token => replacements[token] ?? token);
 }
 
 function renderContents(post) {
@@ -882,7 +932,7 @@ function serializePosts(posts) {
       coverAlt: post.coverAlt,
       url: post.url,
       type: post.type,
-      searchText: post.searchText
+      searchText: clipText(post.searchText, searchTextLimit)
     };
   });
 
@@ -895,9 +945,7 @@ function serializePosts(posts) {
 }
 
 async function copyStaticFiles() {
-  await fs.copyFile(path.join(srcDirectory, 'index.html'), path.join(distDirectory, 'index.html'));
   await fs.copyFile(path.join(srcDirectory, 'projects.html'), path.join(distDirectory, 'projects.html'));
-  await fs.copyFile(path.join(srcDirectory, 'search.html'), path.join(distDirectory, 'search.html'));
 
   const katexSourceDirectory = path.join(srcDirectory, 'assets', 'vendor');
 
@@ -952,6 +1000,15 @@ async function walk(directory) {
 
 function hashFile(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex').slice(0, 10);
+}
+
+async function writeSearchIndex(posts) {
+  const contents = JSON.stringify(Object.fromEntries(posts.map(post => [post.slug, post.searchText])));
+  const directory = path.join(distDirectory, 'assets', 'data');
+  const filename = 'article-search-' + hashFile(contents) + '.json';
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(path.join(directory, filename), contents);
+  return './assets/data/' + filename;
 }
 
 async function fingerprintAssets() {
@@ -1106,6 +1163,12 @@ async function main() {
 
     await copyStaticFiles();
     await copyKatexAssets();
+
+    const searchIndex = await writeSearchIndex(posts);
+    const indexTemplate = await fs.readFile(path.join(srcDirectory, 'index.html'), 'utf8');
+    const searchTemplate = await fs.readFile(path.join(srcDirectory, 'search.html'), 'utf8');
+    await fs.writeFile(path.join(distDirectory, 'index.html'), renderBlogIndex(indexTemplate, posts, searchIndex));
+    await fs.writeFile(path.join(distDirectory, 'search.html'), searchTemplate.replace('{{SEARCH_INDEX}}', searchIndex));
 
     let signalLab = '';
     if (posts.some(post => post.slug === signalLabSlug)) {

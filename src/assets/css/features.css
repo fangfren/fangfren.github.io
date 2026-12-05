@@ -45,6 +45,44 @@
 
 .article-share-status:empty { display: none; }
 
+.blog-article .article-section-link {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-inline-start: 5px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.blog-article .article-section-link:is(:hover, :focus-visible, [data-copied]) {
+  background: var(--accent-soft);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.article-section-link[data-copied]::after {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 100%;
+  inset-inline-end: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  content: '已复制';
+  white-space: nowrap;
+  font-size: 0.8125rem;
+}
+
+.article-section-url { margin-bottom: 1em; }
+
 .article-share-url,
 .feedback input,
 .feedback textarea,
@@ -426,7 +464,8 @@
   }
 
   .article-view :is(.page-navbar, .article-toolbar, .article-actions, .article-feedback,
-    .article-related, .site-footer, .skip-link, .article-contents, .signal-lab) { display: none; }
+    .article-related, .site-footer, .skip-link, .article-contents, .signal-lab, .article-section-link,
+    .article-section-url) { display: none; }
 
   .article-view .blog-article-page,
   .article-view .blog-article-card {
