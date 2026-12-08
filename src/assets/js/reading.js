@@ -11,21 +11,27 @@
     document.body.dataset.readingSize = size.value;
   }
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(preferenceKey) || '{}');
+  function restorePreferences() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(preferenceKey) || '{}');
 
-    for (const [control, value] of [[width, saved.width], [size, saved.size]]) {
-      if (Array.from(control.options).some(function (option) {
-        return option.value === value;
-      })) {
-        control.value = value;
+      for (const [control, value] of [[width, saved?.width], [size, saved?.size]]) {
+        control.value = Array.from(control.options).some(option => option.value === value)
+          ? value : control.options[0].value;
       }
+    } catch {
+      // The controls still work when browser storage is unavailable.
     }
-  } catch {
-    // The controls also work when browser storage is unavailable.
+    applyPreferences();
   }
 
-  applyPreferences();
+  restorePreferences();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restorePreferences();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === preferenceKey || event.key === null) restorePreferences();
+  });
   controls.hidden = false;
   controls.addEventListener('change', function () {
     applyPreferences();
@@ -104,10 +110,12 @@
     link.setAttribute('aria-label', '复制「' + section.textContent.trim() + '」的小节链接');
     link.title = '复制小节链接';
     link.href = '#' + encodeURIComponent(section.id);
-    const icon = document.createElement('ion-icon');
-    icon.setAttribute('name', 'copy-outline');
-    icon.setAttribute('aria-hidden', 'true');
-    link.appendChild(icon);
+    for (const name of ['link-outline', 'checkmark-outline']) {
+      const icon = document.createElement('ion-icon');
+      icon.setAttribute('name', name);
+      icon.setAttribute('aria-hidden', 'true');
+      link.appendChild(icon);
+    }
     section.appendChild(link);
   }
 

@@ -54,3 +54,8 @@ SOFTWARE.
 
 Article PDFs use [Noto Sans SC](https://fontsource.org/fonts/noto-sans-sc),
 distributed by Fontsource under the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/).
+
+## Project previews
+
+- The BigDog preview streams the audio from the [project repository](https://github.com/fangfren/BigDog-woof-woof#readme), which lists the original audio source.
+- The Zotero comparison shows the [Research Workbench](https://github.com/fangfren/Zotero-ai-organization) plugin running in Zotero with a sample library.

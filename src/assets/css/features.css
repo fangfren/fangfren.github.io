@@ -47,38 +47,77 @@
 
 .blog-article .article-section-link {
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
   vertical-align: middle;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin-inline-start: 5px;
-  border-radius: 8px;
-  color: var(--text-muted);
-  font-size: 1rem;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-inline-start: .4em;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 17px;
   text-decoration: none;
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease;
 }
 
 .blog-article .article-section-link:is(:hover, :focus-visible, [data-copied]) {
+  border-color: var(--accent-border);
   background: var(--accent-soft);
   color: var(--accent);
-  text-decoration: none;
 }
+
+.blog-article .article-section-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.blog-article .article-section-link:active { transform: scale(.92); }
+
+.article-section-link ion-icon {
+  grid-area: 1 / 1;
+  transition: opacity .16s ease, transform .2s cubic-bezier(.2, .75, .3, 1.2);
+}
+
+.article-section-link .site-icon { stroke-width: 1.75; }
+
+.article-section-link [name="checkmark-outline"],
+.article-section-link[data-copied] [name="link-outline"] {
+  opacity: 0;
+  transform: scale(.72);
+}
+
+.article-section-link[data-copied] [name="checkmark-outline"] { opacity: 1; transform: scale(1); }
 
 .article-section-link[data-copied]::after {
   position: absolute;
   z-index: 2;
-  inset-block-end: 100%;
+  inset-block-end: calc(100% + 6px);
   inset-inline-end: 0;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--surface-1);
   color: var(--text-primary);
+  box-shadow: var(--card-shadow);
   content: '已复制';
   white-space: nowrap;
-  font-size: 0.8125rem;
+  font-size: .75rem;
+  line-height: 1.5;
+  animation: copy-confirmation .16s ease-out both;
+}
+
+@keyframes copy-confirmation {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@media (pointer: coarse) {
+  .blog-article .article-section-link { width: 44px; height: 44px; }
+  .article-preferences select { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-article .article-section-link,
+  .article-section-link ion-icon { transition: none; }
+  .blog-article .article-section-link:active { transform: none; }
+  .article-section-link[data-copied]::after { animation: none; }
 }
 
 .article-section-url { margin-bottom: 1em; }

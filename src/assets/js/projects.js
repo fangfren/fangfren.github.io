@@ -11,16 +11,16 @@
     return wrapper;
   }
 
-  function createProjectCard(project, compact) {
-    const item = document.createElement('li');
-    item.className = 'project-item active';
-    item.id = project.slug;
-    item.dataset.projectSlug = project.slug;
-    item.dataset.category = project.category;
+  function createPreviewImage(src, alt) {
+    const image = document.createElement('img');
+    image.src = src;
+    image.alt = alt;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    return image;
+  }
 
-    const card = document.createElement('article');
-    card.className = 'project-card';
-
+  function createProjectCover(project, compact) {
     const media = document.createElement('figure');
     media.className = 'project-img';
 
@@ -38,14 +38,138 @@
     hoverIcon.className = 'project-item-icon-box';
     hoverIcon.appendChild(window.RenffIcons.create('logo-github'));
 
-    const image = document.createElement('img');
-    image.src = project.cover;
-    image.alt = project.coverAlt || project.title + ' 项目封面';
-    image.loading = 'lazy';
-    image.decoding = 'async';
-
+    const image = createPreviewImage(project.cover, project.coverAlt || project.title + ' 项目封面');
     repositoryLink.append(hoverIcon, image);
     media.appendChild(repositoryLink);
+    return media;
+  }
+
+  function createSoundDemo(project) {
+    const demo = document.createElement('figure');
+    demo.className = 'project-demo';
+    const image = createPreviewImage(project.cover, project.coverAlt);
+    image.className = 'project-demo-cover';
+
+    const audio = document.createElement('audio');
+    audio.preload = 'none';
+    audio.src = project.demo.audio;
+    const controls = document.createElement('figcaption');
+    controls.className = 'project-sound-controls';
+    const button = document.createElement('button');
+    button.className = 'project-demo-button project-play-button';
+    button.type = 'button';
+    const progress = document.createElement('span');
+    progress.className = 'project-sound-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    const duration = document.createElement('small');
+    duration.textContent = '约 3 秒';
+
+    const fallback = document.createElement('a');
+    fallback.className = 'project-sound-fallback';
+    fallback.href = project.demo.audio;
+    fallback.target = '_blank';
+    fallback.rel = 'noopener noreferrer';
+    fallback.textContent = '直接打开音频';
+    fallback.hidden = true;
+
+    function updatePlayback() {
+      const playing = !audio.paused && !audio.ended;
+      button.replaceChildren(
+        createIcon(playing ? 'pause-outline' : 'play-outline'),
+        document.createTextNode(playing ? '暂停试听' : '试听提示音')
+      );
+    }
+
+    button.addEventListener('click', () => {
+      if (!audio.paused) {
+        audio.pause();
+        return;
+      }
+      fallback.hidden = true;
+      audio.play().catch(error => {
+        if (error.name !== 'AbortError') fallback.hidden = false;
+        updatePlayback();
+      });
+    });
+    for (const event of ['play', 'pause', 'ended']) audio.addEventListener(event, updatePlayback);
+    audio.addEventListener('timeupdate', () => {
+      const fraction = audio.duration > 0 ? audio.currentTime / audio.duration : 0;
+      progress.style.setProperty('--sound-progress', (fraction * 100) + '%');
+    });
+
+    updatePlayback();
+    controls.append(button, progress, duration, fallback);
+    demo.append(image, controls, audio);
+    return demo;
+  }
+
+  function createComparisonDemo(project) {
+    const demo = document.createElement('figure');
+    demo.className = 'project-demo';
+    const frame = document.createElement('div');
+    frame.className = 'project-comparison';
+    const before = createPreviewImage(project.demo.before, '示例文献在添加标签前');
+    const after = createPreviewImage(project.demo.after, '同一篇文献添加标签后');
+    after.className = 'project-comparison-after';
+
+    const divider = document.createElement('span');
+    divider.className = 'project-comparison-divider';
+    divider.setAttribute('aria-hidden', 'true');
+    divider.append(window.RenffIcons.create('arrows-horizontal-outline'));
+
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = '0';
+    range.max = '100';
+    range.value = '50';
+    range.setAttribute('aria-label', '比较整理前后的文献标签');
+
+    function updateComparison() {
+      frame.style.setProperty('--comparison-position', range.value + '%');
+      divider.hidden = range.value === '0' || range.value === '100';
+      range.setAttribute('aria-valuetext', range.value === '100' ? '整理前'
+        : range.value === '0' ? '整理后' : '整理前占 ' + range.value + '%');
+    }
+
+    range.addEventListener('input', updateComparison);
+    frame.append(before, after, divider, range);
+    const controls = document.createElement('figcaption');
+    controls.className = 'project-comparison-controls';
+
+    function jumpButton(label, value) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'project-demo-button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        range.value = value;
+        updateComparison();
+      });
+      return button;
+    }
+
+    const caption = document.createElement('span');
+    caption.textContent = '拖动比较标签变化';
+    controls.append(jumpButton('整理前', 100), caption, jumpButton('整理后', 0));
+    demo.append(frame, controls);
+    updateComparison();
+    return demo;
+  }
+
+  function createProjectCard(project, compact) {
+    const item = document.createElement('li');
+    item.className = 'project-item active';
+    item.id = project.slug;
+    item.dataset.projectSlug = project.slug;
+    item.dataset.category = project.category;
+
+    const card = document.createElement('article');
+    card.className = 'project-card';
+    const demo = !compact && project.demo;
+    let media;
+    if (demo?.audio) media = createSoundDemo(project);
+    else if (demo?.before && demo.after) media = createComparisonDemo(project);
+    else media = createProjectCover(project, compact);
 
     const content = document.createElement('div');
     content.className = 'project-content';
@@ -167,6 +291,7 @@
       const isMatch = value === 'all' || item.dataset.category === value;
       item.hidden = !isMatch;
       item.classList.toggle('is-filtered-out', !isMatch);
+      if (!isMatch) item.querySelector('audio')?.pause();
     });
   }
 

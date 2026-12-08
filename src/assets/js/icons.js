@@ -9,6 +9,7 @@
     'stroke-linejoin': 'round'
   };
   const paths = {
+    'home-outline': '<path d="m3.5 10 7.4-6.3a1.7 1.7 0 0 1 2.2 0l7.4 6.3v8.5a2 2 0 0 1-2 2h-3.8v-5.8H9.3v5.8H5.5a2 2 0 0 1-2-2z"/>',
     'person-outline': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     'document-text-outline': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
     'code-slash-outline': '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
@@ -18,6 +19,9 @@
     'location-outline': '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
     'arrow-back-outline': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     'arrow-forward-outline': '<path d="m12 5 7 7-7 7"/><path d="M5 12h14"/>',
+    'play-outline': '<path d="m9 5 11 7-11 7z"/>',
+    'pause-outline': '<path d="M9 5v14m6-14v14"/>',
+    'arrows-horizontal-outline': '<path d="m8.5 8-4 4 4 4m7-8 4 4-4 4"/>',
     'caret-down-outline': '<path d="m6 9 6 6 6-6"/>',
     'caret-up-outline': '<path d="m6 15 6-6 6 6"/>',
     'chevron-down': '<path d="m6 9 6 6 6-6"/>',
@@ -34,7 +38,8 @@
     'options-outline': '<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>',
     'external-link-outline': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     'chevron-forward-outline': '<path d="m9 18 6-6-6-6"/>',
-    'copy-outline': '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    'link-outline': '<path d="M10 13.5a4 4 0 0 0 5.7.2l3.2-3.2a4 4 0 0 0-5.7-5.7L11.3 6.7"/><path d="M14 10.5a4 4 0 0 0-5.7-.2l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.9-1.9"/>',
+    'copy-outline': '<rect x="8" y="8" width="12.5" height="12.5" rx="2.75"/><path d="M5 16.1A2.5 2.5 0 0 1 3.5 13.8V6A2.5 2.5 0 0 1 6 3.5h7.8A2.5 2.5 0 0 1 16.1 5"/>',
     'checkmark-circle-outline': '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.2 2.2 4.8-5.4"/>'
   };
 

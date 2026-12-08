@@ -22,6 +22,9 @@ window.RENFF_PROJECTS = [
     highlights: ['无托盘与常驻进程', '桌面快捷方式开关', 'Ctrl+Alt+B 快速切换'],
     cover: './assets/images/projects/project-bigdog.svg',
     coverAlt: 'BigDog Woof Woof 项目封面',
+    demo: {
+      audio: 'https://raw.githubusercontent.com/fangfren/BigDog-woof-woof/ace72c84898ad956dee1bf8fdfc4f728536a4ae2/assets/codex-complete.mp3'
+    },
     repository: 'https://github.com/fangfren/BigDog-woof-woof',
     readme: 'https://github.com/fangfren/BigDog-woof-woof#readme',
     tags: ['C', 'Windows', 'Codex'],
@@ -38,10 +41,14 @@ window.RENFF_PROJECTS = [
     role: '个人项目',
     featured: true,
     summary: '为 Zotero 增加内嵌 AI 对话，并调用本机 Codex CLI 辅助组织文献与关联说明文档。',
-    description: '一个可直接安装的 Zotero 插件，在条目右侧栏提供 AI 对话，并按文献保存独立的多轮 Codex 会话。',
+    description: '我把标签、笔记、AI 对话和关联文档放进 Zotero 的条目侧栏，打开同一篇文献就能接着整理。',
     highlights: ['右侧栏内嵌 AI 对话', '每篇文献独立多轮会话', 'README 导入与条目关联'],
     cover: './assets/images/projects/project-zotero-ai.svg',
     coverAlt: 'Zotero AI Organization 项目封面',
+    demo: {
+      before: './assets/images/projects/zotero-before.webp',
+      after: './assets/images/projects/zotero-after.webp'
+    },
     repository: 'https://github.com/fangfren/Zotero-ai-organization',
     readme: 'https://github.com/fangfren/Zotero-ai-organization#readme',
     tags: ['JavaScript', 'Zotero', 'Codex CLI']

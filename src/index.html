@@ -107,10 +107,10 @@
 
           <nav class="home-navigation" aria-label="主页导航">
             <a class="home-nav-link active" href="#home" data-nav-link data-nav-target="home">
-              <ion-icon name="person-outline"></ion-icon>
+              <ion-icon name="home-outline" aria-hidden="true"></ion-icon>
               <span>Home</span>
             </a>
-            <a class="home-nav-link" href="#blog" data-nav-link data-nav-target="blog">
+            <a class="home-nav-link" href="#blog" data-nav-link data-nav-target="blog" data-home-blog draggable="false">
               <ion-icon name="document-text-outline"></ion-icon>
               <span>Blog</span>
             </a>
@@ -150,8 +150,8 @@
         </div>
 
         <div class="home-footer">
-          <a class="home-continue" href="#blog" data-nav-link data-nav-target="blog">
-            <ion-icon name="caret-up-outline" aria-hidden="true"></ion-icon>
+          <a class="home-continue" href="#blog" data-nav-link data-nav-target="blog" data-home-blog draggable="false">
+            <span class="home-continue-icon" aria-hidden="true"><ion-icon name="caret-up-outline"></ion-icon></span>
             <span>上滑进入 Blog</span>
           </a>
           <footer class="home-credits">

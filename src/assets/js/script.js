@@ -502,8 +502,13 @@ function showPage(target, updateHash, returnState) {
     return false;
   }
 
+  const fromHomeSlide = target === 'blog' && homeSlide?.entering === true;
+  finishHomePress(false);
+  resetHomeSlide();
   pages.forEach(function (page) {
-    page.classList.toggle('active', page.dataset.page === target);
+    const active = page.dataset.page === target;
+    page.classList.toggle('active', active);
+    page.classList.toggle('from-home-slide', active && fromHomeSlide);
   });
 
   document.body.dataset.page = target;
@@ -557,9 +562,15 @@ function showRoute(route, returnState) {
 
 navigationLinks.forEach(function (link) {
   link.addEventListener('click', function (event) {
+    if (this.matches('[data-home-blog]') && event.detail && this === cancelledHomeClick) {
+      event.preventDefault();
+      cancelledHomeClick = null;
+      return;
+    }
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    showPage(this.dataset.navTarget, true);
+    if (this.matches('[data-home-blog]')) enterBlog();
+    else showPage(this.dataset.navTarget, true);
   });
 });
 
@@ -578,8 +589,14 @@ window.addEventListener('popstate', followBrowserHistory);
 window.addEventListener('hashchange', followBrowserHistory);
 
 const homePage = document.querySelector('.home-page');
+const blogPage = document.querySelector('[data-page="blog"]');
+const siteShell = homePage.parentElement;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const homeSwipeThreshold = 84;
 let homeDrag = null;
+let homeSlide = null;
+let homePress = null;
+let cancelledHomeClick = null;
 let wheelDistance = 0;
 let lastWheelTime = 0;
 
@@ -587,8 +604,72 @@ function homeCanSlide() {
   return homePage.classList.contains('active') && homePage.getBoundingClientRect().bottom <= innerHeight + 3;
 }
 
+function beginHomeSlide() {
+  const bottom = homePage.getBoundingClientRect().bottom;
+  const edge = Math.max(1, Math.min(bottom, innerHeight));
+  homeSlide = { edge, distance: 0, animations: [] };
+  siteShell.style.setProperty('--home-slide-edge', edge + 'px');
+  siteShell.style.setProperty('--home-slide-clip', Math.max(0, bottom - edge) + 'px');
+  siteShell.style.setProperty('--home-slide-distance', '0px');
+  homePage.classList.add('is-sliding');
+  blogPage.inert = true;
+  blogPage.classList.add('is-home-preview');
+  return homeSlide;
+}
+
+function resetHomeSlide() {
+  homeDrag = null;
+  if (!homeSlide) return;
+
+  for (const animation of homeSlide.animations) animation.cancel();
+  homeSlide = null;
+  homePage.classList.remove('is-sliding', 'is-settling', 'is-slide-ready');
+  blogPage.classList.remove('is-home-preview');
+  blogPage.inert = false;
+  for (const property of ['--home-slide-edge', '--home-slide-clip', '--home-slide-distance']) {
+    siteShell.style.removeProperty(property);
+  }
+}
+
+function openBlog() {
+  showPage('blog', true);
+  document.getElementById('blog-title')?.focus({ preventScroll: true });
+}
+
+function settleHomeSlide(entering) {
+  if (reduceMotion.matches || typeof homePage.animate !== 'function') {
+    if (entering) openBlog();
+    else resetHomeSlide();
+    return;
+  }
+
+  const slide = homeSlide || beginHomeSlide();
+  if (slide.settling) return;
+  slide.settling = true;
+  slide.entering = entering;
+  homePage.classList.add('is-settling');
+
+  const end = entering ? slide.edge : 0;
+  const settings = { duration: entering ? 290 : 210, easing: 'cubic-bezier(.25, .8, .25, 1)', fill: 'forwards' };
+  const animate = (element, offset) => element.animate([
+    { transform: 'translateY(' + (offset - slide.distance) + 'px)' },
+    { transform: 'translateY(' + (offset - end) + 'px)' }
+  ], settings);
+  slide.animations = [animate(homePage, 0), animate(blogPage, slide.edge)];
+
+  Promise.all(slide.animations.map(animation => animation.finished)).then(() => {
+    if (homeSlide !== slide) return;
+    if (entering) openBlog();
+    else resetHomeSlide();
+  }, () => {});
+}
+
+function enterBlog() {
+  if (homePage.classList.contains('active')) settleHomeSlide(true);
+}
+
 function startHomeDrag(event, point) {
-  if (!homeCanSlide() || event.target.closest('a, button, input, [contenteditable]')) return;
+  if (homeSlide?.settling || !homeCanSlide() || event.target.closest('a, button, input, [contenteditable]')) return;
   homeDrag = { x: point.clientX, y: point.clientY, id: point.pointerId ?? point.identifier, distance: 0 };
 }
 
@@ -597,66 +678,86 @@ function moveHomeDrag(event, point) {
 
   const vertical = homeDrag.y - point.clientY;
   const horizontal = Math.abs(homeDrag.x - point.clientX);
-  if (horizontal > 18 && horizontal > vertical) {
+  if (horizontal > 18 && horizontal > Math.max(0, vertical)) {
     finishHomeDrag(false);
     return;
   }
   homeDrag.distance = Math.max(0, vertical);
-
-  if (vertical > 8 && vertical > horizontal) {
+  if (vertical > 8 || homeSlide) {
     if (event.cancelable) event.preventDefault();
-    homePage.classList.add('is-dragging');
-    if (!reduceMotion.matches) homePage.style.setProperty('--home-slide', -Math.min(vertical, innerHeight * 0.62) + 'px');
-  } else if (vertical <= 8) {
-    homePage.classList.remove('is-dragging');
-    homePage.style.removeProperty('--home-slide');
+    if (reduceMotion.matches) return;
+
+    const slide = homeSlide || beginHomeSlide();
+    slide.distance = Math.min(homeDrag.distance, slide.edge);
+    siteShell.style.setProperty('--home-slide-distance', slide.distance + 'px');
+    homePage.classList.toggle('is-slide-ready', slide.distance >= homeSwipeThreshold);
   }
-}
-
-function enterBlog() {
-  if (!homePage.classList.contains('active')) return;
-
-  if (!reduceMotion.matches) {
-    homePage.classList.add('is-leaving');
-    window.setTimeout(function () {
-      homePage.classList.remove('is-leaving');
-      homePage.style.removeProperty('--home-slide');
-    }, 360);
-  }
-
-  showPage('blog', true);
-  document.getElementById('blog-title')?.focus({ preventScroll: true });
 }
 
 function finishHomeDrag(activate) {
   const distance = homeDrag?.distance || 0;
   homeDrag = null;
-  homePage.classList.remove('is-dragging');
+  if (activate && distance >= homeSwipeThreshold) enterBlog();
+  else if (homeSlide && !homeSlide.settling) settleHomeSlide(false);
+}
 
-  if (activate && distance >= 70 && homePage.classList.contains('active')) {
-    enterBlog();
-  } else {
-    homePage.style.removeProperty('--home-slide');
-  }
+function finishHomePress(cancelled, event) {
+  if (!homePress || (event && homePress.id !== event.pointerId)) return;
+
+  const { link, bounds } = homePress;
+  homePress = null;
+  link.classList.remove('is-pressed');
+  if (!cancelled) return;
+
+  cancelledHomeClick = link;
+  if (reduceMotion.matches || typeof link.animate !== 'function') return;
+  const x = event ? Math.sign(event.clientX - bounds.x - bounds.width / 2) * 2 : 0;
+  const y = event ? Math.sign(event.clientY - bounds.y - bounds.height / 2) * 2 : 0;
+  link.animate([
+    { transform: 'scale(.97, .94)' },
+    { transform: 'translate(' + x + 'px, ' + y + 'px) scale(1.045, 1.025)', offset: .38 },
+    { transform: 'scale(.987, .995)', offset: .68 },
+    { transform: 'none' }
+  ], { duration: 310, easing: 'ease-out' });
+}
+
+function pressInside(event) {
+  const bounds = homePress.bounds;
+  return event.clientX >= bounds.left && event.clientX <= bounds.right
+    && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
 }
 
 homePage.addEventListener('pointerdown', function (event) {
-  if (event.pointerType !== 'mouse' || event.button !== 0) return;
-  startHomeDrag(event, event);
+  if (event.button !== 0 || !event.isPrimary) return;
+  const link = event.target.closest('[data-home-blog]');
+  if (link) {
+    cancelledHomeClick = null;
+    homePress = { link, id: event.pointerId, bounds: link.getBoundingClientRect() };
+    link.classList.add('is-pressed');
+  } else if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+    startHomeDrag(event, event);
+  }
 });
 window.addEventListener('pointermove', function (event) {
-  if (event.pointerType === 'mouse') moveHomeDrag(event, event);
+  if (homePress?.id === event.pointerId && !pressInside(event)) finishHomePress(true, event);
+  if (event.pointerType !== 'touch') moveHomeDrag(event, event);
 });
 window.addEventListener('pointerup', function (event) {
-  if (event.pointerType === 'mouse' && homeDrag) finishHomeDrag(true);
+  if (homePress?.id === event.pointerId) finishHomePress(!pressInside(event), event);
+  if (event.pointerType !== 'touch' && homeDrag?.id === event.pointerId) finishHomeDrag(true);
 });
 window.addEventListener('pointercancel', function (event) {
-  if (event.pointerType === 'mouse' && homeDrag) finishHomeDrag(false);
+  finishHomePress(true, event);
+  if (event.pointerType !== 'touch' && homeDrag?.id === event.pointerId) finishHomeDrag(false);
+});
+window.addEventListener('blur', () => {
+  finishHomePress(true);
+  if (homeDrag) finishHomeDrag(false);
 });
 
 homePage.addEventListener('touchstart', function (event) {
   if (event.touches.length !== 1) {
-    finishHomeDrag(false);
+    if (homeDrag) finishHomeDrag(false);
     return;
   }
   startHomeDrag(event, event.touches[0]);
@@ -671,10 +772,10 @@ homePage.addEventListener('touchcancel', function () {
   if (homeDrag) finishHomeDrag(false);
 });
 homePage.addEventListener('dragstart', function (event) {
-  if (homeDrag) event.preventDefault();
+  if (homeDrag || homePress) event.preventDefault();
 });
 homePage.addEventListener('wheel', function (event) {
-  if (!homeCanSlide() || event.ctrlKey || event.deltaY <= Math.abs(event.deltaX)) return;
+  if (homeDrag || homeSlide || !homeCanSlide() || event.ctrlKey || event.deltaY <= Math.abs(event.deltaX)) return;
 
   const time = performance.now();
   if (time - lastWheelTime > 200) wheelDistance = 0;
